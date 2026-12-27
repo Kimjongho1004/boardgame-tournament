@@ -1,0 +1,2225 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>학급 보드게임 토너먼트 | 젬블로 & 오델로</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-panel: #111827;
+      --bg-card: #1e293b;
+      --bg-card-hover: #273549;
+      --border-subtle: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-muted: #64748b;
+
+      --gemblo: #10b981;
+      --gemblo-soft: rgba(16, 185, 129, 0.16);
+      --gemblo-glow: rgba(16, 185, 129, 0.45);
+
+      --othello: #a855f7;
+      --othello-soft: rgba(168, 85, 247, 0.16);
+      --othello-glow: rgba(168, 85, 247, 0.45);
+
+      --gold: #facc15;
+      --gold-soft: rgba(250, 204, 21, 0.18);
+      --gold-glow: rgba(250, 204, 21, 0.55);
+
+      --danger: #ef4444;
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+      background: var(--bg-main);
+      color: var(--text-primary);
+      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      overflow: hidden;
+      user-select: none;
+    }
+
+    /* 전체 레이아웃 */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+
+    /* 상단 헤더 */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.96);
+      border-bottom: 1px solid var(--border-subtle);
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .prize-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: #111827;
+      background: linear-gradient(135deg, #fde047, #f59e0b);
+      padding: 3px 9px;
+      border-radius: 999px;
+    }
+
+    /* 학급 탭 */
+    .class-tabs {
+      display: flex;
+      gap: 6px;
+      background: #0f172a;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #1e293b;
+    }
+
+    .class-tab {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 7px 13px;
+      border-radius: 7px;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .class-tab:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.05);
+    }
+
+    .class-tab.active {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+    }
+
+    /* 모드 & 도구 버튼 */
+    .controls-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .mode-switch {
+      display: flex;
+      background: #0f172a;
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-btn.active-sim {
+      background: linear-gradient(135deg, #059669, #7c3aed);
+      color: #fff;
+    }
+
+    .mode-btn.active-single {
+      background: #334155;
+      color: #fff;
+    }
+
+    .btn {
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: #475569;
+    }
+
+    .btn-primary {
+      background: #2563eb;
+      border-color: #3b82f6;
+      color: #fff;
+    }
+    .btn-primary:hover { background: #1d4ed8; }
+
+    .btn-gemblo {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: var(--gemblo);
+      color: #6ee7b7;
+    }
+    .btn-gemblo:hover { background: rgba(16, 185, 129, 0.3); }
+
+    .btn-othello {
+      background: rgba(168, 85, 247, 0.18);
+      border-color: var(--othello);
+      color: #d8b4fe;
+    }
+    .btn-othello:hover { background: rgba(168, 85, 247, 0.3); }
+
+    .btn-gold {
+      background: rgba(250, 204, 21, 0.14);
+      border-color: rgba(250, 204, 21, 0.6);
+      color: #fde047;
+    }
+    .btn-gold:hover { background: rgba(250, 204, 21, 0.26); }
+
+    .btn-danger {
+      background: rgba(239, 68, 68, 0.14);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+
+    /* 서브 액션 바 */
+    .sub-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px 18px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      flex-wrap: wrap;
+    }
+
+    .sub-left, .sub-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .status-pill {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: var(--text-secondary);
+      border: 1px solid #334155;
+    }
+
+    .status-pill.ok {
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.12);
+    }
+
+    .view-toggle {
+      display: flex;
+      background: #1e293b;
+      border-radius: 8px;
+      padding: 2px;
+      border: 1px solid #334155;
+    }
+
+    .view-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .view-btn.active {
+      background: #334155;
+      color: #fff;
+    }
+
+    /* 메인 아레나 */
+    .arena {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      min-height: 0;
+      overflow: hidden;
+    }
+
+    .arena.focus-gemblo {
+      grid-template-columns: 1fr;
+    }
+    .arena.focus-gemblo #panel-othello {
+      display: none;
+    }
+
+    .arena.focus-othello {
+      grid-template-columns: 1fr;
+    }
+    .arena.focus-othello #panel-gemblo {
+      display: none;
+    }
+
+    .game-panel {
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-panel);
+      border-radius: 14px;
+      border: 1px solid var(--border-subtle);
+      min-height: 0;
+      min-width: 0;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .game-panel.gemblo {
+      border-top: 3px solid var(--gemblo);
+    }
+
+    .game-panel.othello {
+      border-top: 3px solid var(--othello);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      background: rgba(30, 41, 59, 0.65);
+      border-bottom: 1px solid #1e293b;
+      flex-shrink: 0;
+      gap: 8px;
+    }
+
+    .panel-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .game-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .gemblo .game-dot { background: var(--gemblo); box-shadow: 0 0 10px var(--gemblo); }
+    .othello .game-dot { background: var(--othello); box-shadow: 0 0 10px var(--othello); }
+
+    .panel-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .panel-meta {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      background: #0f172a;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+    }
+
+    .panel-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* 대진표 스크롤 & 캔버스 */
+    .bracket-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 16px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    .bracket-canvas {
+      position: relative;
+      display: flex;
+      align-items: stretch;
+      gap: 34px;
+      min-height: 100%;
+      padding: 6px 12px;
+      margin: 0 auto;
+    }
+
+    .bracket-svg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+      overflow: visible;
+    }
+
+    .round-col {
+      display: flex;
+      flex-direction: column;
+      z-index: 2;
+      min-width: 146px;
+    }
+
+    .round-label {
+      text-align: center;
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      margin-bottom: 10px;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .round-matches {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-around;
+      gap: 10px;
+    }
+
+    /* 매치 카드 */
+    .match-card {
+      background: #172033;
+      border: 1px solid #334155;
+      border-radius: 9px;
+      overflow: hidden;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+
+    .match-card.champ-match {
+      border-color: var(--gold);
+      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+    }
+
+    .player-slot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding: 7px 9px;
+      min-height: 33px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      position: relative;
+    }
+
+    .player-slot + .player-slot {
+      border-top: 1px solid rgba(51, 65, 85, 0.75);
+    }
+
+    .player-slot:hover:not(.disabled):not(.bye) {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .player-slot.disabled {
+      cursor: default;
+      color: var(--text-muted);
+    }
+
+    .player-slot.bye {
+      cursor: default;
+      color: #64748b;
+      font-style: italic;
+      background: rgba(15, 23, 42, 0.45);
+    }
+
+    .player-left {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .num-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      color: var(--text-secondary);
+      background: #0f172a;
+      border-radius: 4px;
+      padding: 1px 5px;
+      flex-shrink: 0;
+    }
+
+    .player-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .slot-badge {
+      font-size: 0.72rem;
+      flex-shrink: 0;
+    }
+
+    /* 승자 / 패자 / 우승자 경로 스타일 */
+    .gemblo .player-slot.winner {
+      background: var(--gemblo-soft);
+      color: #ecfdf5;
+      box-shadow: inset 3px 0 0 var(--gemblo);
+    }
+
+    .othello .player-slot.winner {
+      background: var(--othello-soft);
+      color: #faf5ff;
+      box-shadow: inset 3px 0 0 var(--othello);
+    }
+
+    .player-slot.champ-path {
+      background: var(--gold-soft) !important;
+      color: #fef9c3 !important;
+      box-shadow: inset 3px 0 0 var(--gold) !important;
+    }
+
+    .player-slot.loser {
+      opacity: 0.36;
+      text-decoration: line-through;
+      color: var(--text-muted);
+    }
+
+    /* 최종 우승자 컬럼 */
+    .champion-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2;
+      min-width: 148px;
+    }
+
+    .champion-box {
+      width: 148px;
+      padding: 16px 12px;
+      border-radius: 12px;
+      border: 2px dashed #334155;
+      background: rgba(15, 23, 42, 0.75);
+      text-align: center;
+      transition: all 0.3s ease;
+    }
+
+    .champion-box.crowned {
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.24), rgba(15, 23, 42, 0.95));
+      box-shadow: 0 0 28px rgba(250, 204, 21, 0.35);
+      transform: scale(1.03);
+    }
+
+    .champion-trophy {
+      font-size: 1.9rem;
+      margin-bottom: 4px;
+    }
+
+    .champion-label {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--gold);
+      letter-spacing: 0.05em;
+      margin-bottom: 6px;
+    }
+
+    .champion-name {
+      font-size: 1.15rem;
+      font-weight: 900;
+      color: #fff;
+      min-height: 26px;
+    }
+
+    .champion-sub {
+      font-size: 0.74rem;
+      color: #fde68a;
+      margin-top: 4px;
+    }
+
+    /* 빈 상태 / 추첨 전 명단 보기 */
+    .empty-state {
+      margin: auto;
+      text-align: center;
+      max-width: 480px;
+      padding: 20px;
+    }
+
+    .empty-state h3 {
+      font-size: 1.05rem;
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 14px;
+      line-height: 1.5;
+    }
+
+    .roster-chips {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 16px;
+    }
+
+    .roster-chip {
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 5px 9px;
+      border-radius: 7px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: var(--text-primary);
+    }
+
+    .roster-chip.shuffling {
+      animation: pulseChip 0.25s infinite alternate;
+      border-color: var(--gold);
+      color: #fef08a;
+    }
+
+    @keyframes pulseChip {
+      from { transform: translateY(0); }
+      to { transform: translateY(-3px); }
+    }
+
+    /* 모달 공통 */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.78);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 16px;
+      width: 100%;
+      max-width: 860px;
+      max-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal.modal-sm {
+      max-width: 480px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: #1e293b;
+      border-bottom: 1px solid #334155;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .modal-close {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-size: 1.35rem;
+      cursor: pointer;
+      line-height: 1;
+      padding: 4px;
+    }
+    .modal-close:hover { color: #fff; }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 18px;
+      background: #111827;
+      border-top: 1px solid #1e293b;
+      flex-wrap: wrap;
+    }
+
+    /* 3열 종목 배정 보드 */
+    .assign-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .assign-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 12px;
+    }
+
+    .assign-col {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      min-height: 320px;
+      max-height: 52vh;
+      overflow: hidden;
+    }
+
+    .assign-col.col-gemblo { border-top: 3px solid var(--gemblo); }
+    .assign-col.col-none { border-top: 3px solid #64748b; }
+    .assign-col.col-othello { border-top: 3px solid var(--othello); }
+
+    .assign-col-head {
+      padding: 10px 12px;
+      background: #1e293b;
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .assign-list {
+      padding: 8px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .assign-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 7px 9px;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .assign-item-info {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .gender-badge {
+      font-size: 0.68rem;
+      padding: 1px 5px;
+      border-radius: 4px;
+      font-weight: 800;
+    }
+    .gender-m { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
+    .gender-f { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+
+    .move-btns {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mini-btn {
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #e2e8f0;
+      border-radius: 6px;
+      padding: 3px 7px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .mini-btn.to-g { border-color: var(--gemblo); color: #6ee7b7; }
+    .mini-btn.to-g:hover { background: var(--gemblo-soft); }
+    .mini-btn.to-o { border-color: var(--othello); color: #d8b4fe; }
+    .mini-btn.to-o:hover { background: var(--othello-soft); }
+    .mini-btn.to-n:hover { background: #334155; }
+
+    /* 명단 관리 테이블 */
+    .roster-form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .input-field {
+      background: #1e293b;
+      border: 1px solid #475569;
+      color: #fff;
+      border-radius: 8px;
+      padding: 7px 10px;
+      font-size: 0.86rem;
+    }
+
+    .roster-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .roster-table th, .roster-table td {
+      border-bottom: 1px solid #1e293b;
+      padding: 8px 10px;
+      text-align: left;
+    }
+
+    .roster-table th {
+      color: var(--text-secondary);
+      font-size: 0.78rem;
+      background: #111827;
+    }
+
+    /* 우승자 현황 카드 */
+    .winners-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .winner-class-card {
+      background: #111827;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .winner-class-card h4 {
+      font-size: 0.95rem;
+      margin-bottom: 8px;
+      color: #93c5fd;
+    }
+
+    .winner-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 0;
+      font-size: 0.84rem;
+      border-top: 1px solid rgba(51, 65, 85, 0.5);
+    }
+
+    /* 축하 모달 & 폭죽 캔버스 */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 200;
+    }
+
+    .celebrate-content {
+      text-align: center;
+      padding: 14px 8px;
+    }
+
+    .celebrate-icon {
+      font-size: 3.4rem;
+      margin-bottom: 8px;
+    }
+
+    .celebrate-name {
+      font-size: 2rem;
+      font-weight: 900;
+      color: var(--gold);
+      margin: 6px 0;
+      text-shadow: 0 0 20px rgba(250, 204, 21, 0.5);
+    }
+
+    .celebrate-desc {
+      font-size: 0.95rem;
+      color: var(--text-secondary);
+      margin-bottom: 16px;
+    }
+
+    /* 스크롤바 */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+
+    @media (max-width: 1024px) {
+      .arena { grid-template-columns: 1fr; overflow-y: auto; }
+      .assign-grid { grid-template-columns: 1fr; }
+      .winners-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="confetti-canvas"></canvas>
+
+  <div class="app-shell">
+    <!-- 상단 헤더 -->
+    <header class="top-bar">
+      <div class="brand-group">
+        <div class="brand-title">
+          🏆 보드게임 토너먼트
+          <span class="prize-badge">우승 1만원 상품권</span>
+        </div>
+        <nav class="class-tabs" id="class-tabs"></nav>
+      </div>
+
+      <div class="controls-group">
+        <div class="mode-switch" title="동시 진행 모드와 단일 게임 모드의 대진표는 각각 별도로 저장됩니다.">
+          <button class="mode-btn" id="btn-mode-sim" onclick="setMode('simultaneous')">⚡ 동시 진행 ON</button>
+          <button class="mode-btn" id="btn-mode-single" onclick="setMode('single')">🎯 단일 게임 모드</button>
+        </div>
+        <button class="btn" onclick="openRosterModal()">👥 명단 관리</button>
+        <button class="btn btn-gold" onclick="openWinnersModal()">🏅 우승자 현황</button>
+        <button class="btn" id="btn-sound" onclick="toggleSound()">🔊 소리 ON</button>
+      </div>
+    </header>
+
+    <!-- 서브 제어 바 -->
+    <section class="sub-bar">
+      <div class="sub-left" id="sub-left-controls"></div>
+      <div class="sub-right">
+        <div class="view-toggle">
+          <button class="view-btn active" id="view-both" onclick="setView('both')">동시 보기</button>
+          <button class="view-btn" id="view-gemblo" onclick="setView('gemblo')">젬블로 확대</button>
+          <button class="view-btn" id="view-othello" onclick="setView('othello')">오델로 확대</button>
+        </div>
+        <button class="btn btn-danger" onclick="resetCurrentBrackets()">↺ 현재 학급 대진 초기화</button>
+      </div>
+    </section>
+
+    <!-- 메인 50:50 대진표 영역 -->
+    <main class="arena" id="arena">
+      <!-- 좌측: 젬블로 -->
+      <section class="game-panel gemblo" id="panel-gemblo">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="game-dot"></span>
+            <h2 class="panel-title">젬블로 (GEMBLO)</h2>
+            <span class="panel-meta" id="meta-gemblo">0명</span>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">🎲 제비뽑기</button>
+          </div>
+        </div>
+        <div class="bracket-scroll" id="scroll-gemblo"></div>
+      </section>
+
+      <!-- 우측: 오델로 -->
+      <section class="game-panel othello" id="panel-othello">
+        <div class="panel-header">
+          <div class="panel-title-wrap">
+            <span class="game-dot"></span>
+            <h2 class="panel-title">오델로 (OTHELLO)</h2>
+            <span class="panel-meta" id="meta-othello">0명</span>
+          </div>
+          <div class="panel-actions">
+            <button class="btn btn-othello" onclick="drawSingleGame('othello')">🎲 제비뽑기</button>
+          </div>
+        </div>
+        <div class="bracket-scroll" id="scroll-othello"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 1. 동시 진행 종목 배정 모달 -->
+  <div class="modal-backdrop" id="modal-assign">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="assign-modal-title">⚡ 종목 배정 (1인 1종목 중복 방지)</div>
+        <button class="modal-close" onclick="closeModal('modal-assign')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="assign-toolbar">
+          <div style="display:flex; gap:6px; flex-wrap:wrap;">
+            <button class="btn btn-primary" onclick="autoAssign('random')">🎲 랜덤 반반 배정</button>
+            <button class="btn" onclick="autoAssign('gender')">⚖️ 남녀 균등 랜덤</button>
+            <button class="btn btn-gemblo" onclick="autoAssign('all-gemblo')">← 전원 젬블로</button>
+            <button class="btn btn-othello" onclick="autoAssign('all-othello')">전원 오델로 →</button>
+            <button class="btn" onclick="autoAssign('clear')">↺ 미배정 초기화</button>
+          </div>
+          <span class="status-pill ok" id="assign-dup-badge">✓ 중복 0명</span>
+        </div>
+
+        <div class="assign-grid">
+          <div class="assign-col col-gemblo">
+            <div class="assign-col-head">
+              <span style="color:#6ee7b7;">💎 젬블로 팀</span>
+              <span id="cnt-assign-gemblo">0명</span>
+            </div>
+            <div class="assign-list" id="list-assign-gemblo"></div>
+          </div>
+
+          <div class="assign-col col-none">
+            <div class="assign-col-head">
+              <span style="color:#cbd5e1;">⏸ 미배정 / 불참</span>
+              <span id="cnt-assign-none">0명</span>
+            </div>
+            <div class="assign-list" id="list-assign-none"></div>
+          </div>
+
+          <div class="assign-col col-othello">
+            <div class="assign-col-head">
+              <span style="color:#d8b4fe;">⚫ 오델로 팀</span>
+              <span id="cnt-assign-othello">0명</span>
+            </div>
+            <div class="assign-list" id="list-assign-othello"></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">학생 오른쪽 버튼으로 종목을 즉시 이동할 수 있습니다.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn" onclick="closeModal('modal-assign')">취소</button>
+          <button class="btn btn-primary" onclick="saveAssignment(false)">배정만 저장</button>
+          <button class="btn btn-gold" onclick="saveAssignment(true)">저장 후 바로 양쪽 추첨 🎲</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. 명단 관리 모달 -->
+  <div class="modal-backdrop" id="modal-roster">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title" id="roster-modal-title">👥 학급 명단 관리</div>
+        <button class="modal-close" onclick="closeModal('modal-roster')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="roster-form">
+          <input type="number" id="new-num" class="input-field" placeholder="번호" style="width:80px;" />
+          <input type="text" id="new-name" class="input-field" placeholder="이름 입력" style="flex:1; min-width:140px;" />
+          <select id="new-gender" class="input-field">
+            <option value="남">남</option>
+            <option value="여">여</option>
+          </select>
+          <button class="btn btn-primary" onclick="addStudent()">+ 학생 추가</button>
+          <button class="btn btn-danger" onclick="restoreDefaultRoster()">초기 명단 복원</button>
+        </div>
+        <table class="roster-table">
+          <thead>
+            <tr>
+              <th style="width:70px;">번호</th>
+              <th>성명</th>
+              <th style="width:90px;">성별</th>
+              <th style="width:100px;">관리</th>
+            </tr>
+          </thead>
+          <tbody id="roster-tbody"></tbody>
+        </table>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">명단 수정 내용은 브라우저(localStorage)에 자동 저장됩니다.</span>
+        <button class="btn btn-primary" onclick="closeModal('modal-roster')">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. 우승자 현황 모달 -->
+  <div class="modal-backdrop" id="modal-winners">
+    <div class="modal">
+      <div class="modal-header">
+        <div class="modal-title">🏅 4개 학급 우승자 현황 (1만원 상품권 대상자)</div>
+        <button class="modal-close" onclick="closeModal('modal-winners')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="winners-grid" id="winners-grid"></div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:0.8rem; color:var(--text-secondary);">동시 진행 모드와 단일 게임 모드의 우승자가 모두 표시됩니다.</span>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-gold" onclick="copyWinnersText()">📋 결과 텍스트 복사</button>
+          <button class="btn btn-primary" onclick="closeModal('modal-winners')">닫기</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4. 우승 축하 모달 -->
+  <div class="modal-backdrop" id="modal-celebrate">
+    <div class="modal modal-sm">
+      <div class="modal-header">
+        <div class="modal-title">🎉 최종 우승 축하합니다!</div>
+        <button class="modal-close" onclick="closeModal('modal-celebrate')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div class="celebrate-content">
+          <div class="celebrate-icon">🏆</div>
+          <div id="celebrate-game-badge" style="font-size:0.85rem; font-weight:800; color:#93c5fd;"></div>
+          <div class="celebrate-name" id="celebrate-name">홍길동</div>
+          <div class="celebrate-desc">최종 우승으로 <strong>1만원 상품권</strong>을 획득했습니다!</div>
+          <button class="btn btn-gold" onclick="closeModal('modal-celebrate')" style="padding:10px 24px; font-size:0.95rem;">확인</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "boardgame_tournament_2026_v2";
+
+    const DEFAULT_CLASSES = {
+      "의료기계 2-1": [
+        { num: 1, name: "김국기", gender: "남" },
+        { num: 2, name: "김성진", gender: "남" },
+        { num: 3, name: "김송현", gender: "여" },
+        { num: 4, name: "김태우", gender: "남" },
+        { num: 5, name: "김희송", gender: "여" },
+        { num: 6, name: "박진우", gender: "남" },
+        { num: 7, name: "박태연", gender: "남" },
+        { num: 8, name: "신다희", gender: "여" },
+        { num: 9, name: "원종헌", gender: "남" },
+        { num: 10, name: "이영식", gender: "남" },
+        { num: 11, name: "이유민", gender: "남" },
+        { num: 12, name: "장현지", gender: "여" },
+        { num: 13, name: "최소윤", gender: "여" }
+      ],
+      "의료기계 2-2": [
+        { num: 1, name: "김건흥", gender: "남" },
+        { num: 2, name: "김성민", gender: "남" },
+        { num: 3, name: "변승준", gender: "남" },
+        { num: 4, name: "이규빈", gender: "남" },
+        { num: 5, name: "이성빈", gender: "여" },
+        { num: 6, name: "이승민", gender: "남" },
+        { num: 7, name: "이윤아", gender: "여" },
+        { num: 8, name: "이재우", gender: "남" },
+        { num: 9, name: "이주운", gender: "남" },
+        { num: 10, name: "임연우", gender: "남" },
+        { num: 11, name: "조예준", gender: "여" },
+        { num: 12, name: "최태우", gender: "남" },
+        { num: 13, name: "허서연", gender: "여" }
+      ],
+      "의료전기전자 2-1": [
+        { num: 1, name: "김돋움", gender: "남" },
+        { num: 2, name: "김민준", gender: "남" },
+        { num: 3, name: "김주찬", gender: "남" },
+        { num: 4, name: "김준의", gender: "남" },
+        { num: 5, name: "김환희", gender: "남" },
+        { num: 7, name: "박혜원", gender: "남" },
+        { num: 8, name: "송시원", gender: "남" },
+        { num: 9, name: "심선보", gender: "남" },
+        { num: 10, name: "이남연", gender: "남" },
+        { num: 11, name: "임채우", gender: "남" },
+        { num: 12, name: "장동현", gender: "남" },
+        { num: 14, name: "최승연", gender: "여" },
+        { num: 15, name: "허정백", gender: "여" }
+      ],
+      "의료전기전자 2-2": [
+        { num: 1, name: "강시윤", gender: "여" },
+        { num: 2, name: "김다인", gender: "여" },
+        { num: 3, name: "김미나", gender: "여" },
+        { num: 4, name: "김민서", gender: "여" },
+        { num: 5, name: "김예담", gender: "여" },
+        { num: 6, name: "김윤화", gender: "남" },
+        { num: 7, name: "김이삭", gender: "남" },
+        { num: 8, name: "김종현", gender: "남" },
+        { num: 9, name: "박시우", gender: "남" },
+        { num: 10, name: "박유준", gender: "남" },
+        { num: 11, name: "손가온", gender: "남" },
+        { num: 12, name: "이민재", gender: "남" },
+        { num: 13, name: "이정윤", gender: "남" },
+        { num: 14, name: "정상준", gender: "남" },
+        { num: 15, name: "홍성빈", gender: "남" }
+      ]
+    };
+
+    const CLASS_NAMES = Object.keys(DEFAULT_CLASSES);
+
+    function makeStudentId(cls, num, name) {
+      return `${cls}_${num}_${name}`;
+    }
+
+    function createInitialState() {
+      const classes = {};
+      CLASS_NAMES.forEach((cls) => {
+        const roster = DEFAULT_CLASSES[cls].map((s) => ({
+          id: makeStudentId(cls, s.num, s.name),
+          num: s.num,
+          name: s.name,
+          gender: s.gender
+        }));
+        classes[cls] = {
+          roster,
+          // 동시 진행 모드: 1인 1종목 배정 + 분리 대진표
+          simultaneous: {
+            assignment: {}, // studentId -> 'gemblo' | 'othello' | 'none'
+            brackets: { gemblo: null, othello: null }
+          },
+          // 단일 게임 모드: 전체 명단 기반 독립 대진표
+          single: {
+            brackets: { gemblo: null, othello: null }
+          }
+        };
+      });
+
+      return {
+        currentClass: CLASS_NAMES[0],
+        mode: "simultaneous", // 'simultaneous' | 'single'
+        view: "both", // 'both' | 'gemblo' | 'othello'
+        soundOn: true,
+        classes
+      };
+    }
+
+    let state = loadState();
+    let tempAssignment = {};
+    let audioCtx = null;
+    let isShuffling = { gemblo: false, othello: false };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        if (!parsed.classes || !parsed.currentClass) return createInitialState();
+        return parsed;
+      } catch (e) {
+        return createInitialState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    /* ================= Web Audio 효과음 ================= */
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.08, type = "triangle", volume = 0.12, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(volume, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    function playClickWin() {
+      playTone(523.25, 0.08, "sine", 0.14, 0);
+      playTone(659.25, 0.12, "sine", 0.14, 0.06);
+    }
+
+    function playUndo() {
+      playTone(360, 0.09, "triangle", 0.1, 0);
+    }
+
+    function playShuffleTick() {
+      playTone(300 + Math.random() * 450, 0.04, "square", 0.05, 0);
+    }
+
+    function playFanfare() {
+      const notes = [523.25, 659.25, 783.99, 1046.5];
+      notes.forEach((f, idx) => {
+        playTone(f, idx === 3 ? 0.45 : 0.14, "triangle", 0.18, idx * 0.11);
+      });
+    }
+
+    /* ================= 폭죽 애니메이션 ================= */
+    const confettiCanvas = document.getElementById("confetti-canvas");
+    const confettiCtx = confettiCanvas.getContext("2d");
+    let confettiParticles = [];
+    let confettiAnimId = null;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    resizeConfetti();
+
+    function launchConfetti() {
+      const colors = ["#facc15", "#10b981", "#a855f7", "#38bdf8", "#f43f5e", "#ffffff"];
+      for (let i = 0; i < 150; i++) {
+        confettiParticles.push({
+          x: window.innerWidth * (0.2 + Math.random() * 0.6),
+          y: window.innerHeight * 0.35,
+          vx: (Math.random() - 0.5) * 14,
+          vy: (Math.random() - 0.8) * 15,
+          size: 5 + Math.random() * 6,
+          color: colors[Math.floor(Math.random() * colors.length)],
+          rot: Math.random() * 360,
+          vRot: (Math.random() - 0.5) * 12,
+          life: 110 + Math.random() * 50
+        });
+      }
+      if (!confettiAnimId) animateConfetti();
+    }
+
+    function animateConfetti() {
+      confettiCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      confettiParticles = confettiParticles.filter((p) => p.life > 0);
+      confettiParticles.forEach((p) => {
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vy += 0.28;
+        p.rot += p.vRot;
+        p.life--;
+        confettiCtx.save();
+        confettiCtx.translate(p.x, p.y);
+        confettiCtx.rotate((p.rot * Math.PI) / 180);
+        confettiCtx.fillStyle = p.color;
+        confettiCtx.globalAlpha = Math.min(1, p.life / 35);
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.restore();
+      });
+
+      if (confettiParticles.length > 0) {
+        confettiAnimId = requestAnimationFrame(animateConfetti);
+      } else {
+        confettiAnimId = null;
+      }
+    }
+
+    /* ================= 헬퍼 함수 ================= */
+    function getClassData(cls = state.currentClass) {
+      return state.classes[cls];
+    }
+
+    function getActiveBrackets(cls = state.currentClass, mode = state.mode) {
+      return state.classes[cls][mode].brackets;
+    }
+
+    function getEligiblePlayers(game, cls = state.currentClass, mode = state.mode) {
+      const cData = state.classes[cls];
+      if (mode === "single") return [...cData.roster];
+      const assign = cData.simultaneous.assignment;
+      return cData.roster.filter((s) => assign[s.id] === game);
+    }
+
+    function hasProgress(bracket) {
+      if (!bracket || !bracket.rounds) return false;
+      return bracket.rounds.some((round) =>
+        round.some((m) => !m.isByeMatch && m.winnerSide !== null)
+      );
+    }
+
+    function getChampion(bracket) {
+      if (!bracket || !bracket.rounds || bracket.rounds.length === 0) return null;
+      const finalRound = bracket.rounds[bracket.rounds.length - 1];
+      const finalMatch = finalRound[0];
+      if (!finalMatch || !finalMatch.winnerSide) return null;
+      return finalMatch[finalMatch.winnerSide];
+    }
+
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function getRoundLabel(roundIdx, totalRounds) {
+      const rem = totalRounds - roundIdx;
+      if (rem === 1) return "결승전";
+      if (rem === 2) return "준결승 (4강)";
+      return `${Math.pow(2, rem)}강`;
+    }
+
+    /* ================= 공정한 부전승 분산 대진표 생성 ================= */
+    function createBracket(players) {
+      if (!players || players.length < 2) return null;
+      const shuffled = shuffleArray(players);
+      const n = shuffled.length;
+      const size = Math.pow(2, Math.ceil(Math.log2(n)));
+      const totalRounds = Math.log2(size);
+      const firstRoundMatches = size / 2;
+      const byeCount = size - n;
+
+      // 부전승이 1라운드에서 서로 만나지 않도록 전체 대진에 균등 분산 배치
+      const byeMatchIndices = new Set();
+      for (let i = 0; i < byeCount; i++) {
+        byeMatchIndices.add(Math.floor((i * firstRoundMatches) / byeCount));
+      }
+
+      const rounds = [];
+      let pIdx = 0;
+
+      // 1라운드 생성
+      const r0 = [];
+      for (let m = 0; m < firstRoundMatches; m++) {
+        if (byeMatchIndices.has(m)) {
+          const p1 = shuffled[pIdx++];
+          const byePlayer = { id: `BYE_${m}`, num: null, name: "부전승", isBye: true };
+          r0.push({
+            round: 0,
+            index: m,
+            p1,
+            p2: byePlayer,
+            winnerSide: "p1",
+            isByeMatch: true
+          });
+        } else {
+          const p1 = shuffled[pIdx++];
+          const p2 = shuffled[pIdx++];
+          r0.push({
+            round: 0,
+            index: m,
+            p1,
+            p2,
+            winnerSide: null,
+            isByeMatch: false
+          });
+        }
+      }
+      rounds.push(r0);
+
+      // 2라운드 ~ 결승 빈 슬롯 생성
+      for (let r = 1; r < totalRounds; r++) {
+        const count = size / Math.pow(2, r + 1);
+        const col = [];
+        for (let m = 0; m < count; m++) {
+          col.push({
+            round: r,
+            index: m,
+            p1: null,
+            p2: null,
+            winnerSide: null,
+            isByeMatch: false
+          });
+        }
+        rounds.push(col);
+      }
+
+      // 1라운드 부전승 자동 진출 반영
+      if (totalRounds > 1) {
+        r0.forEach((match, m) => {
+          if (match.isByeMatch && match.winnerSide) {
+            const nextM = Math.floor(m / 2);
+            const slot = m % 2 === 0 ? "p1" : "p2";
+            rounds[1][nextM][slot] = match[match.winnerSide];
+          }
+        });
+      }
+
+      return { size, totalRounds, rounds };
+    }
+
+    function clearDownstream(rounds, r, m) {
+      if (r + 1 >= rounds.length) return;
+      const nextM = Math.floor(m / 2);
+      const slot = m % 2 === 0 ? "p1" : "p2";
+      const nextMatch = rounds[r + 1][nextM];
+      nextMatch[slot] = null;
+      if (nextMatch.winnerSide) {
+        nextMatch.winnerSide = null;
+        clearDownstream(rounds, r + 1, nextM);
+      }
+    }
+
+    function onSelectWinner(game, r, m, side) {
+      const bracket = getActiveBrackets()[game];
+      if (!bracket) return;
+      const match = bracket.rounds[r][m];
+      if (match.isByeMatch) return;
+      if (!match.p1 || !match.p2) return;
+
+      // 이미 선택된 승자를 다시 클릭하면 취소(Undo)
+      if (match.winnerSide === side) {
+        match.winnerSide = null;
+        clearDownstream(bracket.rounds, r, m);
+        playUndo();
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // 기존 승자를 변경하는 경우 하위 라운드 정리
+      if (match.winnerSide && match.winnerSide !== side) {
+        clearDownstream(bracket.rounds, r, m);
+      }
+
+      match.winnerSide = side;
+      const winner = match[side];
+
+      if (r + 1 < bracket.rounds.length) {
+        const nextM = Math.floor(m / 2);
+        const slot = m % 2 === 0 ? "p1" : "p2";
+        bracket.rounds[r + 1][nextM][slot] = winner;
+        playClickWin();
+      } else {
+        // 결승 우승!
+        playFanfare();
+        launchConfetti();
+        showCelebrateModal(game, winner);
+      }
+
+      saveState();
+      renderAll();
+    }
+
+    /* ================= 제비뽑기 실행 ================= */
+    function drawSingleGame(game, skipConfirm = false) {
+      const players = getEligiblePlayers(game);
+      if (players.length < 2) {
+        if (state.mode === "simultaneous") {
+          alert(`${game === "gemblo" ? "젬블로" : "오델로"} 팀에 최소 2명 이상 배정되어 있어야 추첨할 수 있습니다.\n먼저 [⚡ 종목 배정하기]에서 학생을 배정해 주세요.`);
+          openAssignModal();
+        } else {
+          alert("최소 2명 이상의 학생이 필요합니다.");
+        }
+        return;
+      }
+
+      const currentBracket = getActiveBrackets()[game];
+      if (!skipConfirm && hasProgress(currentBracket)) {
+        const ok = confirm("이미 진행 중인 경기 기록이 있습니다.\n새로 제비뽑기하면 현재 대진표가 초기화됩니다. 계속할까요?");
+        if (!ok) return;
+      }
+
+      runShuffleAnimation(game, players, () => {
+        getActiveBrackets()[game] = createBracket(players);
+        saveState();
+        renderAll();
+        playClickWin();
+      });
+    }
+
+    function drawBothSimultaneous() {
+      const gPlayers = getEligiblePlayers("gemblo");
+      const oPlayers = getEligiblePlayers("othello");
+      if (gPlayers.length < 2 && oPlayers.length < 2) {
+        alert("먼저 [⚡ 종목 배정하기]에서 젬블로와 오델로 참가자를 배정해 주세요.");
+        openAssignModal();
+        return;
+      }
+
+      const brackets = getActiveBrackets();
+      if (hasProgress(brackets.gemblo) || hasProgress(brackets.othello)) {
+        if (!confirm("진행 중인 경기 기록이 있습니다. 양쪽 대진표를 새로 추첨할까요?")) return;
+      }
+
+      if (gPlayers.length >= 2) {
+        runShuffleAnimation("gemblo", gPlayers, () => {
+          getActiveBrackets().gemblo = createBracket(gPlayers);
+          saveState();
+          renderAll();
+        });
+      }
+      if (oPlayers.length >= 2) {
+        runShuffleAnimation("othello", oPlayers, () => {
+          getActiveBrackets().othello = createBracket(oPlayers);
+          saveState();
+          renderAll();
+          playClickWin();
+        });
+      }
+    }
+
+    function runShuffleAnimation(game, players, onComplete) {
+      isShuffling[game] = true;
+      const container = document.getElementById(`scroll-${game}`);
+      let ticks = 0;
+      const maxTicks = 12;
+
+      const timer = setInterval(() => {
+        ticks++;
+        playShuffleTick();
+        const preview = shuffleArray(players);
+        container.innerHTML = `
+          <div class="empty-state">
+            <h3>🎲 대진표 제비뽑기 진행 중...</h3>
+            <p>공정한 무작위 추첨으로 대진을 구성하고 있습니다.</p>
+            <div class="roster-chips">
+              ${preview.map((p) => `<span class="roster-chip shuffling">${p.num} ${p.name}</span>`).join("")}
+            </div>
+          </div>
+        `;
+        if (ticks >= maxTicks) {
+          clearInterval(timer);
+          isShuffling[game] = false;
+          onComplete();
+        }
+      }, 75);
+    }
+
+    /* ================= 화면 렌더링 ================= */
+    function renderAll() {
+      renderClassTabs();
+      renderModeAndSubBar();
+      renderViewMode();
+      if (!isShuffling.gemblo) renderBracketPanel("gemblo");
+      if (!isShuffling.othello) renderBracketPanel("othello");
+
+      requestAnimationFrame(() => {
+        drawSvgConnectors("gemblo");
+        drawSvgConnectors("othello");
+      });
+    }
+
+    function renderClassTabs() {
+      const nav = document.getElementById("class-tabs");
+      nav.innerHTML = CLASS_NAMES.map((cls) => {
+        const active = cls === state.currentClass ? "active" : "";
+        const count = state.classes[cls].roster.length;
+        return `<button class="class-tab ${active}" onclick="selectClass('${cls}')">${cls} (${count})</button>`;
+      }).join("");
+    }
+
+    function renderModeAndSubBar() {
+      const btnSim = document.getElementById("btn-mode-sim");
+      const btnSingle = document.getElementById("btn-mode-single");
+      btnSim.className = "mode-btn" + (state.mode === "simultaneous" ? " active-sim" : "");
+      btnSingle.className = "mode-btn" + (state.mode === "single" ? " active-single" : "");
+
+      const btnSound = document.getElementById("btn-sound");
+      btnSound.textContent = state.soundOn ? "🔊 소리 ON" : "🔇 소리 OFF";
+
+      const subLeft = document.getElementById("sub-left-controls");
+      const cData = getClassData();
+
+      if (state.mode === "simultaneous") {
+        const gCount = getEligiblePlayers("gemblo").length;
+        const oCount = getEligiblePlayers("othello").length;
+        const noneCount = cData.roster.length - gCount - oCount;
+        subLeft.innerHTML = `
+          <button class="btn btn-primary" onclick="openAssignModal()">⚡ 종목 배정하기</button>
+          <button class="btn btn-gold" onclick="drawBothSimultaneous()">🎲 양쪽 동시 추첨</button>
+          <span class="status-pill ok">✓ 1인 1종목 · 중복 0명</span>
+          <span class="status-pill">젬블로 ${gCount}명 · 오델로 ${oCount}명${noneCount > 0 ? ` · 미배정 ${noneCount}명` : ""}</span>
+        `;
+      } else {
+        subLeft.innerHTML = `
+          <span class="status-pill">🎯 단일 게임 모드: 전체 학급(${cData.roster.length}명)이 종목별로 독립 토너먼트 진행</span>
+          <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">🎲 젬블로 전체 추첨</button>
+          <button class="btn btn-othello" onclick="drawSingleGame('othello')">🎲 오델로 전체 추첨</button>
+        `;
+      }
+    }
+
+    function renderViewMode() {
+      const arena = document.getElementById("arena");
+      arena.classList.remove("focus-gemblo", "focus-othello");
+      if (state.view === "gemblo") arena.classList.add("focus-gemblo");
+      if (state.view === "othello") arena.classList.add("focus-othello");
+
+      ["both", "gemblo", "othello"].forEach((v) => {
+        document.getElementById(`view-${v}`).classList.toggle("active", state.view === v);
+      });
+    }
+
+    function renderBracketPanel(game) {
+      const container = document.getElementById(`scroll-${game}`);
+      const metaEl = document.getElementById(`meta-${game}`);
+      const eligible = getEligiblePlayers(game);
+      const bracket = getActiveBrackets()[game];
+
+      metaEl.textContent = `${eligible.length}명 참가`;
+
+      if (!bracket) {
+        if (state.mode === "simultaneous" && eligible.length < 2) {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>${game === "gemblo" ? "💎 젬블로" : "⚫ 오델로"} 참가자를 배정해 주세요</h3>
+              <p>동시 진행 모드에서는 한 학생이 두 게임에 중복 출전하지 않도록<br/>먼저 참가 종목을 나누어 배정합니다.</p>
+              <button class="btn btn-primary" onclick="openAssignModal()">⚡ 종목 배정 열기</button>
+            </div>
+          `;
+        } else {
+          container.innerHTML = `
+            <div class="empty-state">
+              <h3>${game === "gemblo" ? "💎 젬블로" : "⚫ 오델로"} 출전 명단 (${eligible.length}명)</h3>
+              <p>아래 학생들로 제비뽑기를 진행하면 공정한 부전승 분산 대진표가 자동 생성됩니다.</p>
+              <div class="roster-chips">
+                ${eligible.map((p) => `<span class="roster-chip">${p.num} ${p.name}</span>`).join("")}
+              </div>
+              <button class="btn ${game === "gemblo" ? "btn-gemblo" : "btn-othello"}" onclick="drawSingleGame('${game}')">
+                🎲 지금 제비뽑기 시작
+              </button>
+            </div>
+          `;
+        }
+        return;
+      }
+
+      const champion = getChampion(bracket);
+      const champId = champion ? champion.id : null;
+
+      let colsHtml = "";
+      bracket.rounds.forEach((roundMatches, rIdx) => {
+        const label = getRoundLabel(rIdx, bracket.totalRounds);
+        const matchesHtml = roundMatches
+          .map((m, mIdx) => {
+            const winSide = m.winnerSide;
+            const winObj = winSide ? m[winSide] : null;
+            const isChampMatch = champId && winObj && winObj.id === champId;
+
+            const renderSlot = (side) => {
+              const p = m[side];
+              if (!p) {
+                return `
+                  <div class="player-slot disabled" data-side="${side}">
+                    <div class="player-left"><span class="player-name">대기 중...</span></div>
+                  </div>
+                `;
+              }
+              if (p.isBye) {
+                return `
+                  <div class="player-slot bye" data-side="${side}">
+                    <div class="player-left"><span class="player-name">부전승 (BYE)</span></div>
+                  </div>
+                `;
+              }
+              const isWinner = winSide === side;
+              const isLoser = winSide && winSide !== side;
+              const isChampPath = isWinner && champId && p.id === champId;
+              const classes = [
+                "player-slot",
+                isWinner ? "winner" : "",
+                isLoser ? "loser" : "",
+                isChampPath ? "champ-path" : "",
+                m.isByeMatch ? "disabled" : ""
+              ]
+                .filter(Boolean)
+                .join(" ");
+
+              const badge = isChampPath ? "👑" : isWinner ? "✔" : "";
+              return `
+                <div class="${classes}" data-side="${side}" onclick="onSelectWinner('${game}', ${rIdx}, ${mIdx}, '${side}')">
+                  <div class="player-left">
+                    <span class="num-tag">${p.num}</span>
+                    <span class="player-name">${p.name}</span>
+                  </div>
+                  <span class="slot-badge">${badge}</span>
+                </div>
+              `;
+            };
+
+            return `
+              <div class="match-card ${isChampMatch ? "champ-match" : ""}" data-round="${rIdx}" data-match="${mIdx}">
+                ${renderSlot("p1")}
+                ${renderSlot("p2")}
+              </div>
+            `;
+          })
+          .join("");
+
+        colsHtml += `
+          <div class="round-col">
+            <div class="round-label">${label}</div>
+            <div class="round-matches">${matchesHtml}</div>
+          </div>
+        `;
+      });
+
+      // 최종 우승자 박스
+      colsHtml += `
+        <div class="champion-col">
+          <div class="champion-box ${champion ? "crowned" : ""}" id="champ-box-${game}">
+            <div class="champion-trophy">${champion ? "🏆" : "🎯"}</div>
+            <div class="champion-label">CHAMPION</div>
+            <div class="champion-name">${champion ? `${champion.num} ${champion.name}` : "우승자 대기"}</div>
+            <div class="champion-sub">${champion ? "🎉 1만원 상품권!" : "승자를 클릭해 진행"}</div>
+          </div>
+        </div>
+      `;
+
+      container.innerHTML = `
+        <div class="bracket-canvas" id="canvas-${game}">
+          <svg class="bracket-svg" id="svg-${game}"></svg>
+          ${colsHtml}
+        </div>
+      `;
+    }
+
+    /* ================= 실시간 SVG 승자의 길 커넥터 ================= */
+    function drawSvgConnectors(game) {
+      const canvas = document.getElementById(`canvas-${game}`);
+      const svg = document.getElementById(`svg-${game}`);
+      const bracket = getActiveBrackets()[game];
+      if (!canvas || !svg || !bracket) return;
+
+      const cRect = canvas.getBoundingClientRect();
+      svg.setAttribute("width", canvas.scrollWidth);
+      svg.setAttribute("height", canvas.scrollHeight);
+
+      const accentColor = game === "gemblo" ? "#10b981" : "#a855f7";
+      const goldColor = "#facc15";
+      const baseColor = "#334155";
+      const champion = getChampion(bracket);
+      const champId = champion ? champion.id : null;
+
+      let paths = [];
+
+      const relPoint = (el, side) => {
+        const r = el.getBoundingClientRect();
+        return {
+          x: (side === "right" ? r.right : r.left) - cRect.left,
+          y: r.top + r.height / 2 - cRect.top
+        };
+      };
+
+      const makeElbowPath = (p1, p2) => {
+        const midX = (p1.x + p2.x) / 2;
+        return `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
+      };
+
+      // 라운드 간 연결선
+      for (let r = 0; r < bracket.rounds.length - 1; r++) {
+        bracket.rounds[r].forEach((match, m) => {
+          const cardEl = canvas.querySelector(`.match-card[data-round="${r}"][data-match="${m}"]`);
+          const nextM = Math.floor(m / 2);
+          const targetSlotSide = m % 2 === 0 ? "p1" : "p2";
+          const nextCardEl = canvas.querySelector(`.match-card[data-round="${r + 1}"][data-match="${nextM}"]`);
+          if (!cardEl || !nextCardEl) return;
+
+          const targetSlotEl = nextCardEl.querySelector(`.player-slot[data-side="${targetSlotSide}"]`);
+          const startEl = match.winnerSide
+            ? cardEl.querySelector(`.player-slot[data-side="${match.winnerSide}"]`)
+            : cardEl;
+
+          const pStart = relPoint(startEl, "right");
+          const pEnd = relPoint(targetSlotEl, "left");
+          const d = makeElbowPath(pStart, pEnd);
+
+          const winner = match.winnerSide ? match[match.winnerSide] : null;
+          const isChampPath = champId && winner && winner.id === champId;
+
+          if (isChampPath) {
+            paths.push({
+              priority: 3,
+              html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(250,204,21,0.75));" />`
+            });
+          } else if (winner) {
+            paths.push({
+              priority: 2,
+              html: `<path d="${d}" fill="none" stroke="${accentColor}" stroke-width="2.6" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${accentColor});" />`
+            });
+          } else {
+            paths.push({
+              priority: 1,
+              html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.6" />`
+            });
+          }
+        });
+      }
+
+      // 결승 -> 챔피언 박스 연결선
+      const finalRoundIdx = bracket.rounds.length - 1;
+      const finalMatch = bracket.rounds[finalRoundIdx][0];
+      const finalCardEl = canvas.querySelector(`.match-card[data-round="${finalRoundIdx}"][data-match="0"]`);
+      const champBoxEl = document.getElementById(`champ-box-${game}`);
+      if (finalCardEl && champBoxEl) {
+        const startEl = finalMatch.winnerSide
+          ? finalCardEl.querySelector(`.player-slot[data-side="${finalMatch.winnerSide}"]`)
+          : finalCardEl;
+        const pStart = relPoint(startEl, "right");
+        const pEnd = relPoint(champBoxEl, "left");
+        const d = makeElbowPath(pStart, pEnd);
+        if (champion) {
+          paths.push({
+            priority: 3,
+            html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 7px rgba(250,204,21,0.85));" />`
+          });
+        } else {
+          paths.push({
+            priority: 1,
+            html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.6" stroke-dasharray="4 4" />`
+          });
+        }
+      }
+
+      // 우선순위 순으로 렌더링하여 골드/승자 선이 항상 위에 오도록 배치
+      paths.sort((a, b) => a.priority - b.priority);
+      svg.innerHTML = paths.map((p) => p.html).join("");
+    }
+
+    /* ================= 컨트롤 이벤트 ================= */
+    function selectClass(cls) {
+      state.currentClass = cls;
+      saveState();
+      renderAll();
+    }
+
+    function setMode(mode) {
+      state.mode = mode;
+      saveState();
+      renderAll();
+    }
+
+    function setView(view) {
+      state.view = view;
+      saveState();
+      renderAll();
+    }
+
+    function toggleSound() {
+      state.soundOn = !state.soundOn;
+      saveState();
+      renderModeAndSubBar();
+    }
+
+    function resetCurrentBrackets() {
+      const modeName = state.mode === "simultaneous" ? "동시 진행 모드" : "단일 게임 모드";
+      if (!confirm(`[${state.currentClass} · ${modeName}]의 젬블로/오델로 대진표를 모두 초기화할까요?`)) return;
+      getActiveBrackets().gemblo = null;
+      getActiveBrackets().othello = null;
+      saveState();
+      renderAll();
+    }
+
+    /* ================= 종목 배정 모달 (중복 방지) ================= */
+    function openAssignModal() {
+      const cData = getClassData();
+      tempAssignment = {};
+      cData.roster.forEach((s) => {
+        tempAssignment[s.id] = cData.simultaneous.assignment[s.id] || "none";
+      });
+      document.getElementById("assign-modal-title").textContent =
+        `⚡ [${state.currentClass}] 종목 배정 (1인 1종목 중복 방지)`;
+      renderAssignModal();
+      openModal("modal-assign");
+    }
+
+    function moveAssign(studentId, target) {
+      tempAssignment[studentId] = target;
+      renderAssignModal();
+    }
+
+    function autoAssign(type) {
+      const roster = getClassData().roster;
+      if (type === "clear") {
+        roster.forEach((s) => (tempAssignment[s.id] = "none"));
+      } else if (type === "all-gemblo") {
+        roster.forEach((s) => (tempAssignment[s.id] = "gemblo"));
+      } else if (type === "all-othello") {
+        roster.forEach((s) => (tempAssignment[s.id] = "othello"));
+      } else if (type === "random") {
+        const shuf = shuffleArray(roster);
+        const half = Math.ceil(shuf.length / 2);
+        shuf.forEach((s, idx) => {
+          tempAssignment[s.id] = idx < half ? "gemblo" : "othello";
+        });
+      } else if (type === "gender") {
+        const males = shuffleArray(roster.filter((s) => s.gender === "남"));
+        const females = shuffleArray(roster.filter((s) => s.gender === "여"));
+        let flip = Math.random() < 0.5 ? 0 : 1;
+        males.forEach((s, i) => {
+          tempAssignment[s.id] = (i + flip) % 2 === 0 ? "gemblo" : "othello";
+        });
+        females.forEach((s, i) => {
+          tempAssignment[s.id] = (i + 1 - flip) % 2 === 0 ? "gemblo" : "othello";
+        });
+      }
+      renderAssignModal();
+    }
+
+    function renderAssignModal() {
+      const roster = getClassData().roster;
+      const gList = [];
+      const nList = [];
+      const oList = [];
+
+      roster.forEach((s) => {
+        const team = tempAssignment[s.id] || "none";
+        if (team === "gemblo") gList.push(s);
+        else if (team === "othello") oList.push(s);
+        else nList.push(s);
+      });
+
+      // 실제 Set 교집합으로 중복 0명 검증
+      const gSet = new Set(gList.map((s) => s.id));
+      const dupCount = oList.filter((s) => gSet.has(s.id)).length;
+      document.getElementById("assign-dup-badge").textContent = `✓ 중복 ${dupCount}명 검증됨`;
+
+      document.getElementById("cnt-assign-gemblo").textContent = `${gList.length}명`;
+      document.getElementById("cnt-assign-none").textContent = `${nList.length}명`;
+      document.getElementById("cnt-assign-othello").textContent = `${oList.length}명`;
+
+      const renderItem = (s, col) => {
+        const gClass = s.gender === "여" ? "gender-f" : "gender-m";
+        let btns = "";
+        if (col === "gemblo") {
+          btns = `
+            <button class="mini-btn to-n" onclick="moveAssign('${s.id}','none')">제외</button>
+            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로→</button>
+          `;
+        } else if (col === "none") {
+          btns = `
+            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">←젬블로</button>
+            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로→</button>
+          `;
+        } else {
+          btns = `
+            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">←젬블로</button>
+            <button class="mini-btn to-n" onclick="moveAssign('${s.id}','none')">제외</button>
+          `;
+        }
+        return `
+          <div class="assign-item">
+            <div class="assign-item-info">
+              <span class="num-tag">${s.num}</span>
+              <span>${s.name}</span>
+              <span class="gender-badge ${gClass}">${s.gender}</span>
+            </div>
+            <div class="move-btns">${btns}</div>
+          </div>
+        `;
+      };
+
+      document.getElementById("list-assign-gemblo").innerHTML =
+        gList.map((s) => renderItem(s, "gemblo")).join("") ||
+        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">배정된 학생 없음</div>`;
+      document.getElementById("list-assign-none").innerHTML =
+        nList.map((s) => renderItem(s, "none")).join("") ||
+        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">모두 배정 완료!</div>`;
+      document.getElementById("list-assign-othello").innerHTML =
+        oList.map((s) => renderItem(s, "othello")).join("") ||
+        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">배정된 학생 없음</div>`;
+    }
+
+    function saveAssignment(drawImmediately) {
+      const cData = getClassData();
+      const unassigned = cData.roster.filter((s) => (tempAssignment[s.id] || "none") === "none");
+      if (unassigned.length > 0) {
+        const ok = confirm(`미배정(불참) 학생이 ${unassigned.length}명 남아 있습니다.\n이대로 배정을 저장할까요?`);
+        if (!ok) return;
+      }
+
+      const brackets = cData.simultaneous.brackets;
+      if (hasProgress(brackets.gemblo) || hasProgress(brackets.othello)) {
+        const ok = confirm("배정을 변경하면 현재 진행 중인 동시 진행 대진표가 초기화됩니다. 계속할까요?");
+        if (!ok) return;
+      }
+
+      cData.simultaneous.assignment = { ...tempAssignment };
+      cData.simultaneous.brackets = { gemblo: null, othello: null };
+      saveState();
+      closeModal("modal-assign");
+      renderAll();
+
+      if (drawImmediately) {
+        drawBothSimultaneous();
+      }
+    }
+
+    /* ================= 명단 관리 모달 ================= */
+    function openRosterModal() {
+      document.getElementById("roster-modal-title").textContent = `👥 [${state.currentClass}] 학급 명단 관리`;
+      renderRosterTable();
+      openModal("modal-roster");
+    }
+
+    function renderRosterTable() {
+      const roster = getClassData().roster;
+      const tbody = document.getElementById("roster-tbody");
+      tbody.innerHTML = roster
+        .map(
+          (s, idx) => `
+          <tr>
+            <td><strong>${s.num}</strong></td>
+            <td>${s.name}</td>
+            <td>
+              <button class="mini-btn" onclick="toggleStudentGender(${idx})">${s.gender}</button>
+            </td>
+            <td>
+              <button class="mini-btn" style="color:#fca5a5;border-color:#7f1d1d;" onclick="deleteStudent(${idx})">삭제</button>
+            </td>
+          </tr>
+        `
+        )
+        .join("");
+    }
+
+    function addStudent() {
+      const numEl = document.getElementById("new-num");
+      const nameEl = document.getElementById("new-name");
+      const genderEl = document.getElementById("new-gender");
+      const num = parseInt(numEl.value, 10);
+      const name = nameEl.value.trim();
+      if (!num || !name) {
+        alert("번호와 이름을 모두 입력해 주세요.");
+        return;
+      }
+      const cData = getClassData();
+      const id = makeStudentId(state.currentClass, num, name) + "_" + Date.now();
+      cData.roster.push({ id, num, name, gender: genderEl.value });
+      cData.roster.sort((a, b) => a.num - b.num);
+      numEl.value = "";
+      nameEl.value = "";
+      saveState();
+      renderRosterTable();
+      renderAll();
+    }
+
+    function toggleStudentGender(idx) {
+      const s = getClassData().roster[idx];
+      s.gender = s.gender === "남" ? "여" : "남";
+      saveState();
+      renderRosterTable();
+    }
+
+    function deleteStudent(idx) {
+      const cData = getClassData();
+      const target = cData.roster[idx];
+      if (!confirm(`${target.num}번 ${target.name} 학생을 명단에서 삭제할까요?`)) return;
+      cData.roster.splice(idx, 1);
+      delete cData.simultaneous.assignment[target.id];
+      saveState();
+      renderRosterTable();
+      renderAll();
+    }
+
+    function restoreDefaultRoster() {
+      if (!confirm(`[${state.currentClass}] 명단을 초기 기본 명단으로 복원할까요?`)) return;
+      const cData = getClassData();
+      cData.roster = DEFAULT_CLASSES[state.currentClass].map((s) => ({
+        id: makeStudentId(state.currentClass, s.num, s.name),
+        num: s.num,
+        name: s.name,
+        gender: s.gender
+      }));
+      cData.simultaneous.assignment = {};
+      cData.simultaneous.brackets = { gemblo: null, othello: null };
+      cData.single.brackets = { gemblo: null, othello: null };
+      saveState();
+      renderRosterTable();
+      renderAll();
+    }
+
+    /* ================= 우승자 현황 모달 ================= */
+    function openWinnersModal() {
+      const grid = document.getElementById("winners-grid");
+      grid.innerHTML = CLASS_NAMES.map((cls) => {
+        const simG = getChampion(state.classes[cls].simultaneous.brackets.gemblo);
+        const simO = getChampion(state.classes[cls].simultaneous.brackets.othello);
+        const sngG = getChampion(state.classes[cls].single.brackets.gemblo);
+        const sngO = getChampion(state.classes[cls].single.brackets.othello);
+
+        const fmt = (p) => (p ? `<strong style="color:var(--gold);">🏆 ${p.num} ${p.name}</strong>` : `<span style="color:var(--text-muted);">미정</span>`);
+
+        return `
+          <div class="winner-class-card">
+            <h4>${cls}</h4>
+            <div class="winner-row"><span>⚡ 동시 · 💎 젬블로</span>${fmt(simG)}</div>
+            <div class="winner-row"><span>⚡ 동시 · ⚫ 오델로</span>${fmt(simO)}</div>
+            <div class="winner-row"><span>🎯 단일 · 💎 젬블로</span>${fmt(sngG)}</div>
+            <div class="winner-row"><span>🎯 단일 · ⚫ 오델로</span>${fmt(sngO)}</div>
+          </div>
+        `;
+      }).join("");
+      openModal("modal-winners");
+    }
+
+    function copyWinnersText() {
+      const lines = ["[학기말 보드게임 토너먼트 우승자 현황 (1만원 상품권)]"];
+      CLASS_NAMES.forEach((cls) => {
+        const simG = getChampion(state.classes[cls].simultaneous.brackets.gemblo);
+        const simO = getChampion(state.classes[cls].simultaneous.brackets.othello);
+        const sngG = getChampion(state.classes[cls].single.brackets.gemblo);
+        const sngO = getChampion(state.classes[cls].single.brackets.othello);
+        const f = (p) => (p ? `${p.num}번 ${p.name}` : "미정");
+        lines.push(`\n■ ${cls}`);
+        lines.push(`- [동시진행] 젬블로: ${f(simG)} / 오델로: ${f(simO)}`);
+        if (sngG || sngO) {
+          lines.push(`- [단일게임] 젬블로: ${f(sngG)} / 오델로: ${f(sngO)}`);
+        }
+      });
+      navigator.clipboard.writeText(lines.join("\n")).then(() => {
+        alert("우승자 현황 텍스트가 클립보드에 복사되었습니다!");
+      });
+    }
+
+    function showCelebrateModal(game, winner) {
+      const gameLabel = game === "gemblo" ? "💎 젬블로 (GEMBLO)" : "⚫ 오델로 (OTHELLO)";
+      document.getElementById("celebrate-game-badge").textContent = `${state.currentClass} · ${gameLabel}`;
+      document.getElementById("celebrate-name").textContent = `${winner.num}번 ${winner.name}`;
+      openModal("modal-celebrate");
+    }
+
+    function openModal(id) {
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    // 창 크기 변경 시 SVG 연결선 및 폭죽 캔버스 재계산
+    window.addEventListener("resize", () => {
+      resizeConfetti();
+      drawSvgConnectors("gemblo");
+      drawSvgConnectors("othello");
+    });
+
+    // 초기 실행
+    renderAll();
+  </script>
+</body>
+</html>
