@@ -3,32 +3,52 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>학급 보드게임 토너먼트 | 젬블로 & 오델로</title>
+  <title>학급 보드게임 토너먼트 | GEMBLO & OTHELLO</title>
+  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
   <style>
     :root {
-      --bg-main: #0b1120;
-      --bg-panel: #111827;
-      --bg-card: #1e293b;
-      --bg-card-hover: #273549;
-      --border-subtle: #334155;
-      --text-primary: #f8fafc;
-      --text-secondary: #94a3b8;
-      --text-muted: #64748b;
+      --bg-canvas: #f3f5f9;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #eef2f6;
 
-      --gemblo: #10b981;
-      --gemblo-soft: rgba(16, 185, 129, 0.16);
-      --gemblo-glow: rgba(16, 185, 129, 0.45);
+      --border-hairline: #e2e8f0;
+      --border-strong: #cbd5e1;
 
-      --othello: #a855f7;
-      --othello-soft: rgba(168, 85, 247, 0.16);
-      --othello-glow: rgba(168, 85, 247, 0.45);
+      --ink-primary: #0f172a;
+      --ink-secondary: #475569;
+      --ink-muted: #94a3b8;
 
-      --gold: #facc15;
-      --gold-soft: rgba(250, 204, 21, 0.18);
-      --gold-glow: rgba(250, 204, 21, 0.55);
+      --brand-primary: #1e293b;
+      --brand-accent: #2563eb;
+      --brand-accent-hover: #1d4ed8;
 
-      --danger: #ef4444;
-      --radius: 10px;
+      /* Gemblo: Refined Emerald */
+      --gemblo: #059669;
+      --gemblo-dark: #047857;
+      --gemblo-soft: #ecfdf5;
+      --gemblo-border: #a7f3d0;
+
+      /* Othello: Refined Royal Indigo */
+      --othello: #5b21b6;
+      --othello-dark: #4c1d95;
+      --othello-soft: #f5f3ff;
+      --othello-border: #ddd6fe;
+
+      /* Champion: Champagne Gold */
+      --gold: #d97706;
+      --gold-bright: #f59e0b;
+      --gold-soft: #fffbeb;
+      --gold-border: #fcd34d;
+
+      --danger: #dc2626;
+      --danger-soft: #fef2f2;
+      --danger-border: #fecaca;
+
+      --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.07), 0 2px 6px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18), 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
     * {
@@ -39,12 +59,25 @@
 
     html, body {
       height: 100%;
-      background: var(--bg-main);
-      color: var(--text-primary);
-      font-family: "Pretendard", "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: "Pretendard Variable", "Pretendard", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
       overflow: hidden;
       user-select: none;
     }
+
+    .icon {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .icon-sm { width: 13px; height: 13px; }
+    .icon-lg { width: 20px; height: 20px; }
+    .icon-xl { width: 32px; height: 32px; }
 
     /* 전체 레이아웃 */
     .app-shell {
@@ -59,72 +92,106 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px 18px;
-      background: rgba(15, 23, 42, 0.96);
-      border-bottom: 1px solid var(--border-subtle);
+      gap: 14px;
+      padding: 12px 22px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
       flex-shrink: 0;
       flex-wrap: wrap;
+      z-index: 10;
     }
 
     .brand-group {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 18px;
+      flex-wrap: wrap;
     }
 
     .brand-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 10px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .brand-mark {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+      background: linear-gradient(135deg, #0f172a, #334155);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: var(--shadow-sm);
     }
 
     .prize-badge {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      color: #111827;
-      background: linear-gradient(135deg, #fde047, #f59e0b);
+      letter-spacing: -0.01em;
+      color: #92400e;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
       padding: 3px 9px;
       border-radius: 999px;
     }
 
-    /* 학급 탭 */
+    /* 학급 세그먼트 탭 */
     .class-tabs {
       display: flex;
-      gap: 6px;
-      background: #0f172a;
+      gap: 4px;
+      background: var(--bg-muted);
       padding: 4px;
       border-radius: 10px;
-      border: 1px solid #1e293b;
+      border: 1px solid var(--border-hairline);
     }
 
     .class-tab {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      padding: 7px 13px;
+      color: var(--ink-secondary);
+      padding: 6px 13px;
       border-radius: 7px;
-      font-size: 0.88rem;
-      font-weight: 700;
+      font-size: 0.84rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: all 0.16s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .class-tab .tab-cnt {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      background: rgba(15, 23, 42, 0.05);
+      padding: 1px 6px;
+      border-radius: 999px;
     }
 
     .class-tab:hover {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.05);
+      color: var(--ink-primary);
     }
 
     .class-tab.active {
-      background: #2563eb;
-      color: #ffffff;
-      box-shadow: 0 2px 10px rgba(37, 99, 235, 0.45);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
     }
 
-    /* 모드 & 도구 버튼 */
+    .class-tab.active .tab-cnt {
+      background: #eff6ff;
+      color: var(--brand-accent);
+    }
+
+    /* 우측 컨트롤 */
     .controls-group {
       display: flex;
       align-items: center;
@@ -134,89 +201,133 @@
 
     .mode-switch {
       display: flex;
-      background: #0f172a;
+      background: var(--bg-muted);
       padding: 3px;
       border-radius: 9px;
-      border: 1px solid var(--border-subtle);
+      border: 1px solid var(--border-hairline);
     }
 
     .mode-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      padding: 6px 11px;
+      color: var(--ink-secondary);
+      padding: 6px 12px;
       border-radius: 6px;
-      font-size: 0.82rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .mode-btn.active-sim {
-      background: linear-gradient(135deg, #059669, #7c3aed);
-      color: #fff;
-    }
-
-    .mode-btn.active-single {
-      background: #334155;
-      color: #fff;
-    }
-
-    .btn {
-      border: 1px solid var(--border-subtle);
-      background: var(--bg-card);
-      color: var(--text-primary);
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.8rem;
+      font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       gap: 5px;
+      transition: all 0.16s ease;
+    }
+
+    .mode-btn.active-sim {
+      background: var(--ink-primary);
+      color: #ffffff;
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    .mode-btn.active-single {
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
+    }
+
+    /* 공통 버튼 */
+    .btn {
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       transition: all 0.15s ease;
       white-space: nowrap;
+      box-shadow: var(--shadow-xs);
     }
 
     .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: #475569;
+      background: var(--bg-subtle);
+      border-color: var(--border-strong);
+      transform: translateY(-0.5px);
+    }
+
+    .btn:active {
+      transform: translateY(0);
     }
 
     .btn-primary {
-      background: #2563eb;
-      border-color: #3b82f6;
-      color: #fff;
+      background: var(--ink-primary);
+      border-color: var(--ink-primary);
+      color: #ffffff;
     }
-    .btn-primary:hover { background: #1d4ed8; }
+    .btn-primary:hover {
+      background: #1e293b;
+      border-color: #1e293b;
+    }
+
+    .btn-accent {
+      background: var(--brand-accent);
+      border-color: var(--brand-accent);
+      color: #ffffff;
+    }
+    .btn-accent:hover {
+      background: var(--brand-accent-hover);
+      border-color: var(--brand-accent-hover);
+    }
 
     .btn-gemblo {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: var(--gemblo);
-      color: #6ee7b7;
+      background: var(--gemblo-soft);
+      border-color: var(--gemblo-border);
+      color: var(--gemblo-dark);
     }
-    .btn-gemblo:hover { background: rgba(16, 185, 129, 0.3); }
+    .btn-gemblo:hover {
+      background: #d1fae5;
+      border-color: #6ee7b7;
+    }
 
     .btn-othello {
-      background: rgba(168, 85, 247, 0.18);
-      border-color: var(--othello);
-      color: #d8b4fe;
+      background: var(--othello-soft);
+      border-color: var(--othello-border);
+      color: var(--othello-dark);
     }
-    .btn-othello:hover { background: rgba(168, 85, 247, 0.3); }
+    .btn-othello:hover {
+      background: #ede9fe;
+      border-color: #c4b5fd;
+    }
 
     .btn-gold {
-      background: rgba(250, 204, 21, 0.14);
-      border-color: rgba(250, 204, 21, 0.6);
-      color: #fde047;
+      background: var(--gold-soft);
+      border-color: var(--gold-border);
+      color: #92400e;
     }
-    .btn-gold:hover { background: rgba(250, 204, 21, 0.26); }
+    .btn-gold:hover {
+      background: #fef3c7;
+      border-color: #fbbf24;
+    }
 
     .btn-danger {
-      background: rgba(239, 68, 68, 0.14);
-      border-color: rgba(239, 68, 68, 0.5);
-      color: #fca5a5;
+      background: var(--bg-surface);
+      border-color: var(--danger-border);
+      color: var(--danger);
     }
-    .btn-danger:hover { background: rgba(239, 68, 68, 0.25); }
+    .btn-danger:hover {
+      background: var(--danger-soft);
+      border-color: #fca5a5;
+    }
+
+    .btn-icon-only {
+      padding: 7px 9px;
+    }
 
     /* 서브 액션 바 */
     .sub-bar {
@@ -224,9 +335,10 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 8px 18px;
-      background: #0f172a;
-      border-bottom: 1px solid #1e293b;
+      padding: 9px 22px;
+      background: rgba(255, 255, 255, 0.72);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border-hairline);
       flex-shrink: 0;
       flex-wrap: wrap;
     }
@@ -239,43 +351,56 @@
     }
 
     .status-pill {
-      font-size: 0.8rem;
-      font-weight: 700;
-      padding: 4px 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 5px 11px;
       border-radius: 999px;
-      background: #1e293b;
-      color: var(--text-secondary);
-      border: 1px solid #334155;
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
+      border: 1px solid var(--border-hairline);
     }
 
     .status-pill.ok {
-      color: #6ee7b7;
-      border-color: rgba(16, 185, 129, 0.45);
-      background: rgba(16, 185, 129, 0.12);
+      color: var(--gemblo-dark);
+      border-color: var(--gemblo-border);
+      background: var(--gemblo-soft);
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--gemblo);
     }
 
     .view-toggle {
       display: flex;
-      background: #1e293b;
+      background: var(--bg-muted);
       border-radius: 8px;
-      padding: 2px;
-      border: 1px solid #334155;
+      padding: 3px;
+      border: 1px solid var(--border-hairline);
     }
 
     .view-btn {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 5px 10px;
+      color: var(--ink-secondary);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 4px 10px;
       border-radius: 6px;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
 
     .view-btn.active {
-      background: #334155;
-      color: #fff;
+      background: var(--bg-surface);
+      color: var(--ink-primary);
+      font-weight: 700;
+      box-shadow: var(--shadow-xs);
     }
 
     /* 메인 아레나 */
@@ -283,83 +408,98 @@
       flex: 1;
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 12px;
-      padding: 12px;
+      gap: 16px;
+      padding: 16px 22px;
       min-height: 0;
       overflow: hidden;
     }
 
-    .arena.focus-gemblo {
-      grid-template-columns: 1fr;
-    }
-    .arena.focus-gemblo #panel-othello {
-      display: none;
-    }
+    .arena.focus-gemblo { grid-template-columns: 1fr; }
+    .arena.focus-gemblo #panel-othello { display: none; }
 
-    .arena.focus-othello {
-      grid-template-columns: 1fr;
-    }
-    .arena.focus-othello #panel-gemblo {
-      display: none;
-    }
+    .arena.focus-othello { grid-template-columns: 1fr; }
+    .arena.focus-othello #panel-gemblo { display: none; }
 
     .game-panel {
       display: flex;
       flex-direction: column;
-      background: var(--bg-panel);
-      border-radius: 14px;
-      border: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      border-radius: 16px;
+      border: 1px solid var(--border-hairline);
+      box-shadow: var(--shadow-sm);
       min-height: 0;
       min-width: 0;
       overflow: hidden;
       position: relative;
     }
 
-    .game-panel.gemblo {
-      border-top: 3px solid var(--gemblo);
-    }
-
-    .game-panel.othello {
-      border-top: 3px solid var(--othello);
-    }
-
     .panel-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 10px 14px;
-      background: rgba(30, 41, 59, 0.65);
-      border-bottom: 1px solid #1e293b;
+      padding: 12px 16px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
       flex-shrink: 0;
-      gap: 8px;
+      gap: 10px;
     }
 
     .panel-title-wrap {
       display: flex;
       align-items: center;
+      gap: 10px;
+    }
+
+    .game-emblem {
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .gemblo .game-emblem {
+      background: var(--gemblo-soft);
+      color: var(--gemblo);
+      border: 1px solid var(--gemblo-border);
+    }
+
+    .othello .game-emblem {
+      background: var(--othello-soft);
+      color: var(--othello);
+      border: 1px solid var(--othello-border);
+    }
+
+    .panel-title-block {
+      display: flex;
+      align-items: baseline;
       gap: 8px;
     }
 
-    .game-dot {
-      width: 11px;
-      height: 11px;
-      border-radius: 50%;
-    }
-    .gemblo .game-dot { background: var(--gemblo); box-shadow: 0 0 10px var(--gemblo); }
-    .othello .game-dot { background: var(--othello); box-shadow: 0 0 10px var(--othello); }
-
     .panel-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+    }
+
+    .panel-subtitle {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--ink-muted);
+      text-transform: uppercase;
     }
 
     .panel-meta {
-      font-size: 0.78rem;
-      color: var(--text-secondary);
-      background: #0f172a;
-      padding: 3px 8px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+      padding: 3px 9px;
       border-radius: 999px;
-      border: 1px solid #334155;
     }
 
     .panel-actions {
@@ -368,24 +508,27 @@
       gap: 6px;
     }
 
-    /* 대진표 스크롤 & 캔버스 */
+    /* 브래킷 도트 그리드 캔버스 */
     .bracket-scroll {
       flex: 1;
       overflow: auto;
-      padding: 16px;
+      padding: 20px 18px;
       position: relative;
       display: flex;
       align-items: center;
       justify-content: flex-start;
+      background-color: #fafbfd;
+      background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+      background-size: 18px 18px;
     }
 
     .bracket-canvas {
       position: relative;
       display: flex;
       align-items: stretch;
-      gap: 34px;
+      gap: 36px;
       min-height: 100%;
-      padding: 6px 12px;
+      padding: 8px 14px;
       margin: 0 auto;
     }
 
@@ -402,17 +545,22 @@
       display: flex;
       flex-direction: column;
       z-index: 2;
-      min-width: 146px;
+      min-width: 150px;
     }
 
     .round-label {
       text-align: center;
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: var(--text-secondary);
-      margin-bottom: 10px;
-      letter-spacing: 0.03em;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: 0.04em;
       text-transform: uppercase;
+      margin-bottom: 12px;
+      padding: 3px 10px;
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-hairline);
+      border-radius: 999px;
+      align-self: center;
       flex-shrink: 0;
     }
 
@@ -421,22 +569,27 @@
       display: flex;
       flex-direction: column;
       justify-content: space-around;
-      gap: 10px;
+      gap: 12px;
     }
 
     /* 매치 카드 */
     .match-card {
-      background: #172033;
-      border: 1px solid #334155;
-      border-radius: 9px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 10px;
       overflow: hidden;
-      transition: border-color 0.2s, box-shadow 0.2s;
+      box-shadow: var(--shadow-xs);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
       position: relative;
     }
 
+    .match-card:hover {
+      box-shadow: var(--shadow-sm);
+    }
+
     .match-card.champ-match {
-      border-color: var(--gold);
-      box-shadow: 0 0 14px rgba(250, 204, 21, 0.25);
+      border-color: var(--gold-bright);
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
     }
 
     .player-slot {
@@ -444,49 +597,54 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      padding: 7px 9px;
-      min-height: 33px;
-      font-size: 0.86rem;
-      font-weight: 700;
+      padding: 7px 10px;
+      min-height: 35px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-primary);
       cursor: pointer;
-      transition: all 0.15s ease;
+      transition: background 0.14s ease, color 0.14s ease;
       position: relative;
     }
 
     .player-slot + .player-slot {
-      border-top: 1px solid rgba(51, 65, 85, 0.75);
+      border-top: 1px solid #f1f5f9;
     }
 
     .player-slot:hover:not(.disabled):not(.bye) {
-      background: rgba(255, 255, 255, 0.08);
+      background: #f8fafc;
     }
 
     .player-slot.disabled {
       cursor: default;
-      color: var(--text-muted);
+      color: var(--ink-muted);
+      font-weight: 500;
     }
 
     .player-slot.bye {
       cursor: default;
-      color: #64748b;
-      font-style: italic;
-      background: rgba(15, 23, 42, 0.45);
+      color: var(--ink-muted);
+      font-size: 0.78rem;
+      font-weight: 500;
+      background: #f8fafc;
     }
 
     .player-left {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 7px;
       min-width: 0;
     }
 
     .num-tag {
-      font-size: 0.7rem;
-      font-weight: 800;
-      color: var(--text-secondary);
-      background: #0f172a;
-      border-radius: 4px;
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      background: var(--bg-muted);
+      border-radius: 5px;
       padding: 1px 5px;
+      min-width: 21px;
+      text-align: center;
       flex-shrink: 0;
     }
 
@@ -497,106 +655,169 @@
     }
 
     .slot-badge {
-      font-size: 0.72rem;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
       flex-shrink: 0;
     }
 
-    /* 승자 / 패자 / 우승자 경로 스타일 */
+    /* 승자 / 패자 / 우승 경로 */
     .gemblo .player-slot.winner {
       background: var(--gemblo-soft);
-      color: #ecfdf5;
+      color: var(--gemblo-dark);
+      font-weight: 700;
       box-shadow: inset 3px 0 0 var(--gemblo);
+    }
+    .gemblo .player-slot.winner .num-tag {
+      background: #d1fae5;
+      color: var(--gemblo-dark);
     }
 
     .othello .player-slot.winner {
       background: var(--othello-soft);
-      color: #faf5ff;
+      color: var(--othello-dark);
+      font-weight: 700;
       box-shadow: inset 3px 0 0 var(--othello);
+    }
+    .othello .player-slot.winner .num-tag {
+      background: #ede9fe;
+      color: var(--othello-dark);
     }
 
     .player-slot.champ-path {
       background: var(--gold-soft) !important;
-      color: #fef9c3 !important;
-      box-shadow: inset 3px 0 0 var(--gold) !important;
+      color: #92400e !important;
+      font-weight: 800 !important;
+      box-shadow: inset 3px 0 0 var(--gold-bright) !important;
+    }
+    .player-slot.champ-path .num-tag {
+      background: #fde68a !important;
+      color: #92400e !important;
     }
 
     .player-slot.loser {
-      opacity: 0.36;
+      color: var(--ink-muted);
+      background: #fcfcfd;
+      opacity: 0.52;
+    }
+    .player-slot.loser .player-name {
       text-decoration: line-through;
-      color: var(--text-muted);
     }
 
-    /* 최종 우승자 컬럼 */
+    /* 최종 우승자 카드 */
     .champion-col {
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       z-index: 2;
-      min-width: 148px;
+      min-width: 156px;
     }
 
     .champion-box {
-      width: 148px;
-      padding: 16px 12px;
-      border-radius: 12px;
-      border: 2px dashed #334155;
-      background: rgba(15, 23, 42, 0.75);
+      width: 156px;
+      padding: 18px 14px;
+      border-radius: 14px;
+      border: 1.5px dashed var(--border-strong);
+      background: rgba(255, 255, 255, 0.9);
       text-align: center;
-      transition: all 0.3s ease;
+      transition: all 0.25s ease;
     }
 
     .champion-box.crowned {
-      border: 2px solid var(--gold);
-      background: radial-gradient(circle at top, rgba(250, 204, 21, 0.24), rgba(15, 23, 42, 0.95));
-      box-shadow: 0 0 28px rgba(250, 204, 21, 0.35);
+      border: 2px solid var(--gold-bright);
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: 0 12px 30px rgba(245, 158, 11, 0.22);
       transform: scale(1.03);
     }
 
-    .champion-trophy {
-      font-size: 1.9rem;
-      margin-bottom: 4px;
+    .champion-icon-wrap {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      margin: 0 auto 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-muted);
+      color: var(--ink-muted);
+    }
+
+    .champion-box.crowned .champion-icon-wrap {
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.35);
     }
 
     .champion-label {
-      font-size: 0.74rem;
+      font-size: 0.68rem;
       font-weight: 800;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 5px;
+    }
+    .champion-box.crowned .champion-label {
       color: var(--gold);
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
     }
 
     .champion-name {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: #fff;
-      min-height: 26px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--ink-primary);
+      min-height: 24px;
     }
 
     .champion-sub {
       font-size: 0.74rem;
-      color: #fde68a;
+      font-weight: 600;
+      color: var(--ink-muted);
       margin-top: 4px;
     }
+    .champion-box.crowned .champion-sub {
+      color: #b45309;
+    }
 
-    /* 빈 상태 / 추첨 전 명단 보기 */
+    /* 빈 상태 / 추첨 전 명단 */
     .empty-state {
       margin: auto;
       text-align: center;
-      max-width: 480px;
-      padding: 20px;
+      max-width: 460px;
+      padding: 28px 24px;
+      background: rgba(255, 255, 255, 0.92);
+      border: 1px solid var(--border-hairline);
+      border-radius: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
+    .empty-icon {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      margin: 0 auto 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .gemblo .empty-icon { background: var(--gemblo-soft); color: var(--gemblo); }
+    .othello .empty-icon { background: var(--othello-soft); color: var(--othello); }
+
     .empty-state h3 {
-      font-size: 1.05rem;
-      margin-bottom: 8px;
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+      color: var(--ink-primary);
     }
 
     .empty-state p {
-      font-size: 0.85rem;
-      color: var(--text-secondary);
-      margin-bottom: 14px;
-      line-height: 1.5;
+      font-size: 0.83rem;
+      color: var(--ink-secondary);
+      margin-bottom: 16px;
+      line-height: 1.55;
     }
 
     .roster-chips {
@@ -604,23 +825,33 @@
       flex-wrap: wrap;
       justify-content: center;
       gap: 6px;
-      margin-bottom: 16px;
+      margin-bottom: 18px;
     }
 
     .roster-chip {
-      font-size: 0.8rem;
+      font-size: 0.79rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 8px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-hairline);
+      color: var(--ink-primary);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .roster-chip span {
+      font-size: 0.7rem;
       font-weight: 700;
-      padding: 5px 9px;
-      border-radius: 7px;
-      background: #1e293b;
-      border: 1px solid #334155;
-      color: var(--text-primary);
+      color: var(--ink-muted);
     }
 
     .roster-chip.shuffling {
-      animation: pulseChip 0.25s infinite alternate;
-      border-color: var(--gold);
-      color: #fef08a;
+      animation: pulseChip 0.22s infinite alternate;
+      border-color: var(--brand-accent);
+      background: #eff6ff;
+      color: var(--brand-accent);
     }
 
     @keyframes pulseChip {
@@ -632,65 +863,84 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(2, 6, 23, 0.78);
-      backdrop-filter: blur(4px);
+      background: rgba(15, 23, 42, 0.36);
+      backdrop-filter: blur(6px);
       display: none;
       align-items: center;
       justify-content: center;
       z-index: 100;
-      padding: 16px;
+      padding: 18px;
     }
 
     .modal-backdrop.open {
       display: flex;
+      animation: fadeIn 0.16s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
 
     .modal {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 16px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 18px;
       width: 100%;
-      max-width: 860px;
+      max-width: 880px;
       max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      box-shadow: var(--shadow-modal);
     }
 
     .modal.modal-sm {
-      max-width: 480px;
+      max-width: 440px;
     }
 
     .modal-header {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 14px 18px;
-      background: #1e293b;
-      border-bottom: 1px solid #334155;
+      padding: 16px 20px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
     }
 
     .modal-title {
-      font-size: 1.05rem;
+      font-size: 1rem;
       font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--ink-primary);
     }
 
     .modal-close {
       border: none;
       background: transparent;
-      color: var(--text-secondary);
-      font-size: 1.35rem;
+      color: var(--ink-muted);
+      width: 30px;
+      height: 30px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       cursor: pointer;
-      line-height: 1;
-      padding: 4px;
+      transition: all 0.14s ease;
     }
-    .modal-close:hover { color: #fff; }
+    .modal-close:hover {
+      background: var(--bg-muted);
+      color: var(--ink-primary);
+    }
 
     .modal-body {
-      padding: 16px 18px;
+      padding: 18px 20px;
       overflow-y: auto;
       flex: 1;
+      background: var(--bg-subtle);
     }
 
     .modal-footer {
@@ -698,9 +948,9 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 12px 18px;
-      background: #111827;
-      border-top: 1px solid #1e293b;
+      padding: 13px 20px;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-hairline);
       flex-wrap: wrap;
     }
 
@@ -721,28 +971,39 @@
     }
 
     .assign-col {
-      background: #111827;
-      border: 1px solid #334155;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
       border-radius: 12px;
       display: flex;
       flex-direction: column;
       min-height: 320px;
       max-height: 52vh;
       overflow: hidden;
+      box-shadow: var(--shadow-xs);
     }
 
     .assign-col.col-gemblo { border-top: 3px solid var(--gemblo); }
-    .assign-col.col-none { border-top: 3px solid #64748b; }
+    .assign-col.col-none { border-top: 3px solid #94a3b8; }
     .assign-col.col-othello { border-top: 3px solid var(--othello); }
 
     .assign-col-head {
-      padding: 10px 12px;
-      background: #1e293b;
-      font-size: 0.88rem;
-      font-weight: 800;
+      padding: 11px 13px;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-hairline);
+      font-size: 0.85rem;
+      font-weight: 700;
       display: flex;
       justify-content: space-between;
       align-items: center;
+    }
+
+    .assign-count {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
     }
 
     .assign-list {
@@ -752,6 +1013,7 @@
       flex-direction: column;
       gap: 6px;
       flex: 1;
+      background: var(--bg-subtle);
     }
 
     .assign-item {
@@ -759,12 +1021,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 6px;
-      background: #1e293b;
-      border: 1px solid #334155;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
       border-radius: 8px;
       padding: 7px 9px;
-      font-size: 0.84rem;
-      font-weight: 700;
+      font-size: 0.83rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-xs);
     }
 
     .assign-item-info {
@@ -774,13 +1037,13 @@
     }
 
     .gender-badge {
-      font-size: 0.68rem;
+      font-size: 0.67rem;
       padding: 1px 5px;
       border-radius: 4px;
-      font-weight: 800;
+      font-weight: 700;
     }
-    .gender-m { background: rgba(59, 130, 246, 0.2); color: #93c5fd; }
-    .gender-f { background: rgba(236, 72, 153, 0.2); color: #f9a8d4; }
+    .gender-m { background: #eff6ff; color: #2563eb; }
+    .gender-f { background: #fdf2f8; color: #db2777; }
 
     .move-btns {
       display: flex;
@@ -788,22 +1051,26 @@
     }
 
     .mini-btn {
-      border: 1px solid #475569;
-      background: #0f172a;
-      color: #e2e8f0;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-surface);
+      color: var(--ink-secondary);
       border-radius: 6px;
       padding: 3px 7px;
       font-size: 0.72rem;
-      font-weight: 800;
+      font-weight: 700;
+      font-family: inherit;
       cursor: pointer;
+      transition: all 0.14s ease;
     }
-    .mini-btn.to-g { border-color: var(--gemblo); color: #6ee7b7; }
-    .mini-btn.to-g:hover { background: var(--gemblo-soft); }
-    .mini-btn.to-o { border-color: var(--othello); color: #d8b4fe; }
-    .mini-btn.to-o:hover { background: var(--othello-soft); }
-    .mini-btn.to-n:hover { background: #334155; }
+    .mini-btn:hover { background: var(--bg-muted); color: var(--ink-primary); }
+    .mini-btn.to-g { border-color: var(--gemblo-border); color: var(--gemblo-dark); background: var(--gemblo-soft); }
+    .mini-btn.to-g:hover { background: #d1fae5; }
+    .mini-btn.to-o { border-color: var(--othello-border); color: var(--othello-dark); background: var(--othello-soft); }
+    .mini-btn.to-o:hover { background: #ede9fe; }
+    .mini-btn.to-del { border-color: var(--danger-border); color: var(--danger); background: var(--danger-soft); }
+    .mini-btn.to-del:hover { background: #fee2e2; }
 
-    /* 명단 관리 테이블 */
+    /* 명단 관리 */
     .roster-form {
       display: flex;
       gap: 8px;
@@ -812,30 +1079,52 @@
     }
 
     .input-field {
-      background: #1e293b;
-      border: 1px solid #475569;
-      color: #fff;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--ink-primary);
       border-radius: 8px;
-      padding: 7px 10px;
-      font-size: 0.86rem;
+      padding: 7px 11px;
+      font-size: 0.84rem;
+      font-family: inherit;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .input-field:focus {
+      border-color: var(--brand-accent);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
+    }
+
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 12px;
+      overflow: hidden;
     }
 
     .roster-table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.86rem;
+      font-size: 0.84rem;
     }
 
     .roster-table th, .roster-table td {
-      border-bottom: 1px solid #1e293b;
-      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      padding: 9px 12px;
       text-align: left;
     }
 
+    .roster-table tr:last-child td {
+      border-bottom: none;
+    }
+
     .roster-table th {
-      color: var(--text-secondary);
-      font-size: 0.78rem;
-      background: #111827;
+      color: var(--ink-secondary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: var(--bg-subtle);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
     }
 
     /* 우승자 현황 카드 */
@@ -846,25 +1135,51 @@
     }
 
     .winner-class-card {
-      background: #111827;
-      border: 1px solid #334155;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 14px 16px;
+      box-shadow: var(--shadow-xs);
     }
 
     .winner-class-card h4 {
-      font-size: 0.95rem;
-      margin-bottom: 8px;
-      color: #93c5fd;
+      font-size: 0.92rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+      color: var(--ink-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
     }
 
     .winner-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 5px 0;
-      font-size: 0.84rem;
-      border-top: 1px solid rgba(51, 65, 85, 0.5);
+      padding: 7px 0;
+      font-size: 0.82rem;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .winner-row-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink-secondary);
+      font-weight: 500;
+    }
+
+    .winner-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      border: 1px solid var(--gold-border);
+      color: #92400e;
+      font-weight: 700;
+      font-size: 0.79rem;
     }
 
     /* 축하 모달 & 폭죽 캔버스 */
@@ -877,35 +1192,59 @@
 
     .celebrate-content {
       text-align: center;
-      padding: 14px 8px;
+      padding: 18px 10px 8px;
     }
 
-    .celebrate-icon {
-      font-size: 3.4rem;
-      margin-bottom: 8px;
+    .celebrate-medal {
+      width: 68px;
+      height: 68px;
+      border-radius: 20px;
+      margin: 0 auto 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #fde68a, #f59e0b);
+      color: #ffffff;
+      box-shadow: 0 12px 28px rgba(245, 158, 11, 0.35);
+    }
+
+    .celebrate-badge {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+      margin-bottom: 10px;
     }
 
     .celebrate-name {
-      font-size: 2rem;
+      font-size: 1.9rem;
       font-weight: 900;
-      color: var(--gold);
-      margin: 6px 0;
-      text-shadow: 0 0 20px rgba(250, 204, 21, 0.5);
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      margin-bottom: 8px;
     }
 
     .celebrate-desc {
-      font-size: 0.95rem;
-      color: var(--text-secondary);
-      margin-bottom: 16px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .celebrate-desc strong {
+      color: var(--gold);
     }
 
     /* 스크롤바 */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
-    ::-webkit-scrollbar-track { background: #0b1120; }
-    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
-    ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
 
-    @media (max-width: 1024px) {
+    @media (max-width: 1080px) {
       .arena { grid-template-columns: 1fr; overflow-y: auto; }
       .assign-grid { grid-template-columns: 1fr; }
       .winners-grid { grid-template-columns: 1fr; }
@@ -920,7 +1259,8 @@
     <header class="top-bar">
       <div class="brand-group">
         <div class="brand-title">
-          🏆 보드게임 토너먼트
+          <span class="brand-mark" id="brand-icon-slot"></span>
+          <span>보드게임 토너먼트</span>
           <span class="prize-badge">우승 1만원 상품권</span>
         </div>
         <nav class="class-tabs" id="class-tabs"></nav>
@@ -928,12 +1268,12 @@
 
       <div class="controls-group">
         <div class="mode-switch" title="동시 진행 모드와 단일 게임 모드의 대진표는 각각 별도로 저장됩니다.">
-          <button class="mode-btn" id="btn-mode-sim" onclick="setMode('simultaneous')">⚡ 동시 진행 ON</button>
-          <button class="mode-btn" id="btn-mode-single" onclick="setMode('single')">🎯 단일 게임 모드</button>
+          <button class="mode-btn" id="btn-mode-sim" onclick="setMode('simultaneous')"></button>
+          <button class="mode-btn" id="btn-mode-single" onclick="setMode('single')"></button>
         </div>
-        <button class="btn" onclick="openRosterModal()">👥 명단 관리</button>
-        <button class="btn btn-gold" onclick="openWinnersModal()">🏅 우승자 현황</button>
-        <button class="btn" id="btn-sound" onclick="toggleSound()">🔊 소리 ON</button>
+        <button class="btn" id="btn-open-roster" onclick="openRosterModal()"></button>
+        <button class="btn btn-gold" id="btn-open-winners" onclick="openWinnersModal()"></button>
+        <button class="btn" id="btn-sound" onclick="toggleSound()"></button>
       </div>
     </header>
 
@@ -946,7 +1286,7 @@
           <button class="view-btn" id="view-gemblo" onclick="setView('gemblo')">젬블로 확대</button>
           <button class="view-btn" id="view-othello" onclick="setView('othello')">오델로 확대</button>
         </div>
-        <button class="btn btn-danger" onclick="resetCurrentBrackets()">↺ 현재 학급 대진 초기화</button>
+        <button class="btn btn-danger" id="btn-reset-brackets" onclick="resetCurrentBrackets()"></button>
       </div>
     </section>
 
@@ -956,12 +1296,15 @@
       <section class="game-panel gemblo" id="panel-gemblo">
         <div class="panel-header">
           <div class="panel-title-wrap">
-            <span class="game-dot"></span>
-            <h2 class="panel-title">젬블로 (GEMBLO)</h2>
+            <span class="game-emblem" id="emblem-gemblo"></span>
+            <div class="panel-title-block">
+              <h2 class="panel-title">젬블로</h2>
+              <span class="panel-subtitle">GEMBLO</span>
+            </div>
             <span class="panel-meta" id="meta-gemblo">0명</span>
           </div>
           <div class="panel-actions">
-            <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">🎲 제비뽑기</button>
+            <button class="btn btn-gemblo" id="btn-draw-gemblo" onclick="drawSingleGame('gemblo')"></button>
           </div>
         </div>
         <div class="bracket-scroll" id="scroll-gemblo"></div>
@@ -971,12 +1314,15 @@
       <section class="game-panel othello" id="panel-othello">
         <div class="panel-header">
           <div class="panel-title-wrap">
-            <span class="game-dot"></span>
-            <h2 class="panel-title">오델로 (OTHELLO)</h2>
+            <span class="game-emblem" id="emblem-othello"></span>
+            <div class="panel-title-block">
+              <h2 class="panel-title">오델로</h2>
+              <span class="panel-subtitle">OTHELLO</span>
+            </div>
             <span class="panel-meta" id="meta-othello">0명</span>
           </div>
           <div class="panel-actions">
-            <button class="btn btn-othello" onclick="drawSingleGame('othello')">🎲 제비뽑기</button>
+            <button class="btn btn-othello" id="btn-draw-othello" onclick="drawSingleGame('othello')"></button>
           </div>
         </div>
         <div class="bracket-scroll" id="scroll-othello"></div>
@@ -988,53 +1334,47 @@
   <div class="modal-backdrop" id="modal-assign">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title" id="assign-modal-title">⚡ 종목 배정 (1인 1종목 중복 방지)</div>
-        <button class="modal-close" onclick="closeModal('modal-assign')">&times;</button>
+        <div class="modal-title" id="assign-modal-title">종목 배정 (1인 1종목 중복 방지)</div>
+        <button class="modal-close" onclick="closeModal('modal-assign')" aria-label="닫기" id="close-assign"></button>
       </div>
       <div class="modal-body">
         <div class="assign-toolbar">
-          <div style="display:flex; gap:6px; flex-wrap:wrap;">
-            <button class="btn btn-primary" onclick="autoAssign('random')">🎲 랜덤 반반 배정</button>
-            <button class="btn" onclick="autoAssign('gender')">⚖️ 남녀 균등 랜덤</button>
-            <button class="btn btn-gemblo" onclick="autoAssign('all-gemblo')">← 전원 젬블로</button>
-            <button class="btn btn-othello" onclick="autoAssign('all-othello')">전원 오델로 →</button>
-            <button class="btn" onclick="autoAssign('clear')">↺ 미배정 초기화</button>
-          </div>
-          <span class="status-pill ok" id="assign-dup-badge">✓ 중복 0명</span>
+          <div style="display:flex; gap:6px; flex-wrap:wrap;" id="assign-quick-btns"></div>
+          <span class="status-pill ok" id="assign-dup-badge"></span>
         </div>
 
         <div class="assign-grid">
           <div class="assign-col col-gemblo">
             <div class="assign-col-head">
-              <span style="color:#6ee7b7;">💎 젬블로 팀</span>
-              <span id="cnt-assign-gemblo">0명</span>
+              <span style="color:var(--gemblo-dark); display:inline-flex; align-items:center; gap:6px;" id="head-assign-gemblo"></span>
+              <span class="assign-count" id="cnt-assign-gemblo">0명</span>
             </div>
             <div class="assign-list" id="list-assign-gemblo"></div>
           </div>
 
           <div class="assign-col col-none">
             <div class="assign-col-head">
-              <span style="color:#cbd5e1;">⏸ 미배정 / 불참</span>
-              <span id="cnt-assign-none">0명</span>
+              <span style="color:var(--ink-secondary);">미배정 / 불참</span>
+              <span class="assign-count" id="cnt-assign-none">0명</span>
             </div>
             <div class="assign-list" id="list-assign-none"></div>
           </div>
 
           <div class="assign-col col-othello">
             <div class="assign-col-head">
-              <span style="color:#d8b4fe;">⚫ 오델로 팀</span>
-              <span id="cnt-assign-othello">0명</span>
+              <span style="color:var(--othello-dark); display:inline-flex; align-items:center; gap:6px;" id="head-assign-othello"></span>
+              <span class="assign-count" id="cnt-assign-othello">0명</span>
             </div>
             <div class="assign-list" id="list-assign-othello"></div>
           </div>
         </div>
       </div>
       <div class="modal-footer">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">학생 오른쪽 버튼으로 종목을 즉시 이동할 수 있습니다.</span>
+        <span style="font-size:0.8rem; color:var(--ink-secondary);">각 학생 오른쪽 버튼으로 종목을 즉시 이동할 수 있습니다.</span>
         <div style="display:flex; gap:8px;">
           <button class="btn" onclick="closeModal('modal-assign')">취소</button>
-          <button class="btn btn-primary" onclick="saveAssignment(false)">배정만 저장</button>
-          <button class="btn btn-gold" onclick="saveAssignment(true)">저장 후 바로 양쪽 추첨 🎲</button>
+          <button class="btn btn-primary" onclick="saveAssignment(false)">배정 저장</button>
+          <button class="btn btn-accent" id="btn-save-and-draw" onclick="saveAssignment(true)"></button>
         </div>
       </div>
     </div>
@@ -1044,34 +1384,36 @@
   <div class="modal-backdrop" id="modal-roster">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title" id="roster-modal-title">👥 학급 명단 관리</div>
-        <button class="modal-close" onclick="closeModal('modal-roster')">&times;</button>
+        <div class="modal-title" id="roster-modal-title">학급 명단 관리</div>
+        <button class="modal-close" onclick="closeModal('modal-roster')" aria-label="닫기" id="close-roster"></button>
       </div>
       <div class="modal-body">
         <div class="roster-form">
-          <input type="number" id="new-num" class="input-field" placeholder="번호" style="width:80px;" />
-          <input type="text" id="new-name" class="input-field" placeholder="이름 입력" style="flex:1; min-width:140px;" />
+          <input type="number" id="new-num" class="input-field" placeholder="번호" style="width:86px;" />
+          <input type="text" id="new-name" class="input-field" placeholder="학생 이름 입력" style="flex:1; min-width:150px;" />
           <select id="new-gender" class="input-field">
             <option value="남">남</option>
             <option value="여">여</option>
           </select>
-          <button class="btn btn-primary" onclick="addStudent()">+ 학생 추가</button>
+          <button class="btn btn-primary" id="btn-add-student" onclick="addStudent()"></button>
           <button class="btn btn-danger" onclick="restoreDefaultRoster()">초기 명단 복원</button>
         </div>
-        <table class="roster-table">
-          <thead>
-            <tr>
-              <th style="width:70px;">번호</th>
-              <th>성명</th>
-              <th style="width:90px;">성별</th>
-              <th style="width:100px;">관리</th>
-            </tr>
-          </thead>
-          <tbody id="roster-tbody"></tbody>
-        </table>
+        <div class="table-wrap">
+          <table class="roster-table">
+            <thead>
+              <tr>
+                <th style="width:74px;">번호</th>
+                <th>성명</th>
+                <th style="width:96px;">성별</th>
+                <th style="width:96px;">관리</th>
+              </tr>
+            </thead>
+            <tbody id="roster-tbody"></tbody>
+          </table>
+        </div>
       </div>
       <div class="modal-footer">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">명단 수정 내용은 브라우저(localStorage)에 자동 저장됩니다.</span>
+        <span style="font-size:0.8rem; color:var(--ink-secondary);">명단 수정 내용은 현재 브라우저에 자동 저장됩니다.</span>
         <button class="btn btn-primary" onclick="closeModal('modal-roster')">닫기</button>
       </div>
     </div>
@@ -1081,16 +1423,16 @@
   <div class="modal-backdrop" id="modal-winners">
     <div class="modal">
       <div class="modal-header">
-        <div class="modal-title">🏅 4개 학급 우승자 현황 (1만원 상품권 대상자)</div>
-        <button class="modal-close" onclick="closeModal('modal-winners')">&times;</button>
+        <div class="modal-title" id="winners-modal-title">4개 학급 우승자 현황</div>
+        <button class="modal-close" onclick="closeModal('modal-winners')" aria-label="닫기" id="close-winners"></button>
       </div>
       <div class="modal-body">
         <div class="winners-grid" id="winners-grid"></div>
       </div>
       <div class="modal-footer">
-        <span style="font-size:0.8rem; color:var(--text-secondary);">동시 진행 모드와 단일 게임 모드의 우승자가 모두 표시됩니다.</span>
+        <span style="font-size:0.8rem; color:var(--ink-secondary);">동시 진행 모드와 단일 게임 모드의 우승자가 모두 집계됩니다.</span>
         <div style="display:flex; gap:8px;">
-          <button class="btn btn-gold" onclick="copyWinnersText()">📋 결과 텍스트 복사</button>
+          <button class="btn btn-gold" id="btn-copy-winners" onclick="copyWinnersText()"></button>
           <button class="btn btn-primary" onclick="closeModal('modal-winners')">닫기</button>
         </div>
       </div>
@@ -1101,22 +1443,77 @@
   <div class="modal-backdrop" id="modal-celebrate">
     <div class="modal modal-sm">
       <div class="modal-header">
-        <div class="modal-title">🎉 최종 우승 축하합니다!</div>
-        <button class="modal-close" onclick="closeModal('modal-celebrate')">&times;</button>
+        <div class="modal-title">최종 우승 확정</div>
+        <button class="modal-close" onclick="closeModal('modal-celebrate')" aria-label="닫기" id="close-celebrate"></button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" style="background: var(--bg-surface);">
         <div class="celebrate-content">
-          <div class="celebrate-icon">🏆</div>
-          <div id="celebrate-game-badge" style="font-size:0.85rem; font-weight:800; color:#93c5fd;"></div>
+          <div class="celebrate-medal" id="celebrate-medal-slot"></div>
+          <div class="celebrate-badge" id="celebrate-game-badge"></div>
           <div class="celebrate-name" id="celebrate-name">홍길동</div>
-          <div class="celebrate-desc">최종 우승으로 <strong>1만원 상품권</strong>을 획득했습니다!</div>
-          <button class="btn btn-gold" onclick="closeModal('modal-celebrate')" style="padding:10px 24px; font-size:0.95rem;">확인</button>
+          <div class="celebrate-desc">최종 우승으로 <strong>1만원 상품권</strong> 대상자로 확정되었습니다.</div>
+          <button class="btn btn-primary" onclick="closeModal('modal-celebrate')" style="padding:9px 26px; font-size:0.88rem;">확인</button>
         </div>
       </div>
     </div>
   </div>
 
   <script>
+    /* ================= 커스텀 미니멀 SVG 아이콘 세트 ================= */
+    const ICONS = {
+      trophy: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+      crown: (cls = "icon icon-sm") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 6 4 6 6-8 6 8 4-6-2 13H4L2 6Z"/></svg>`,
+      check: (cls = "icon icon-sm") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>`,
+      shuffle: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/></svg>`,
+      users: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+      award: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>`,
+      volumeOn: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volumeOff: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="22" y1="9" x2="16" y2="15"/><line x1="16" y1="9" x2="22" y2="15"/></svg>`,
+      split: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1.5"/><rect x="14" y="3" width="7" height="18" rx="1.5"/></svg>`,
+      single: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="2.5"/><path d="M9 12h6"/></svg>`,
+      sliders: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>`,
+      reset: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>`,
+      scale: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`,
+      copy: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
+      plus: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+      close: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
+      gemblo: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
+      othello: (cls = "icon") => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`
+    };
+
+    function mountStaticIcons() {
+      document.getElementById("brand-icon-slot").innerHTML = ICONS.trophy("icon");
+      document.getElementById("btn-mode-sim").innerHTML = `${ICONS.split("icon icon-sm")} 동시 진행`;
+      document.getElementById("btn-mode-single").innerHTML = `${ICONS.single("icon icon-sm")} 단일 게임`;
+      document.getElementById("btn-open-roster").innerHTML = `${ICONS.users("icon")} 명단 관리`;
+      document.getElementById("btn-open-winners").innerHTML = `${ICONS.award("icon")} 우승자 현황`;
+      document.getElementById("btn-reset-brackets").innerHTML = `${ICONS.reset("icon icon-sm")} 대진 초기화`;
+      document.getElementById("emblem-gemblo").innerHTML = ICONS.gemblo("icon");
+      document.getElementById("emblem-othello").innerHTML = ICONS.othello("icon");
+      document.getElementById("btn-draw-gemblo").innerHTML = `${ICONS.shuffle("icon icon-sm")} 제비뽑기`;
+      document.getElementById("btn-draw-othello").innerHTML = `${ICONS.shuffle("icon icon-sm")} 제비뽑기`;
+
+      document.getElementById("close-assign").innerHTML = ICONS.close("icon");
+      document.getElementById("close-roster").innerHTML = ICONS.close("icon");
+      document.getElementById("close-winners").innerHTML = ICONS.close("icon");
+      document.getElementById("close-celebrate").innerHTML = ICONS.close("icon");
+
+      document.getElementById("head-assign-gemblo").innerHTML = `${ICONS.gemblo("icon icon-sm")} 젬블로 팀`;
+      document.getElementById("head-assign-othello").innerHTML = `${ICONS.othello("icon icon-sm")} 오델로 팀`;
+      document.getElementById("btn-save-and-draw").innerHTML = `${ICONS.shuffle("icon icon-sm")} 저장 후 양쪽 추첨`;
+      document.getElementById("btn-add-student").innerHTML = `${ICONS.plus("icon icon-sm")} 학생 추가`;
+      document.getElementById("btn-copy-winners").innerHTML = `${ICONS.copy("icon icon-sm")} 결과 텍스트 복사`;
+      document.getElementById("celebrate-medal-slot").innerHTML = ICONS.trophy("icon icon-xl");
+
+      document.getElementById("assign-quick-btns").innerHTML = `
+        <button class="btn btn-primary" onclick="autoAssign('random')">${ICONS.shuffle("icon icon-sm")} 랜덤 반반</button>
+        <button class="btn" onclick="autoAssign('gender')">${ICONS.scale("icon icon-sm")} 남녀 균등</button>
+        <button class="btn btn-gemblo" onclick="autoAssign('all-gemblo')">전원 젬블로</button>
+        <button class="btn btn-othello" onclick="autoAssign('all-othello')">전원 오델로</button>
+        <button class="btn" onclick="autoAssign('clear')">${ICONS.reset("icon icon-sm")} 초기화</button>
+      `;
+    }
+
     const STORAGE_KEY = "boardgame_tournament_2026_v2";
 
     const DEFAULT_CLASSES = {
@@ -1201,12 +1598,10 @@
         }));
         classes[cls] = {
           roster,
-          // 동시 진행 모드: 1인 1종목 배정 + 분리 대진표
           simultaneous: {
-            assignment: {}, // studentId -> 'gemblo' | 'othello' | 'none'
+            assignment: {},
             brackets: { gemblo: null, othello: null }
           },
-          // 단일 게임 모드: 전체 명단 기반 독립 대진표
           single: {
             brackets: { gemblo: null, othello: null }
           }
@@ -1215,8 +1610,8 @@
 
       return {
         currentClass: CLASS_NAMES[0],
-        mode: "simultaneous", // 'simultaneous' | 'single'
-        view: "both", // 'both' | 'gemblo' | 'othello'
+        mode: "simultaneous",
+        view: "both",
         soundOn: true,
         classes
       };
@@ -1254,7 +1649,7 @@
       return audioCtx;
     }
 
-    function playTone(freq, duration = 0.08, type = "triangle", volume = 0.12, delay = 0) {
+    function playTone(freq, duration = 0.08, type = "triangle", volume = 0.11, delay = 0) {
       const ctx = ensureAudio();
       if (!ctx) return;
       const now = ctx.currentTime + delay;
@@ -1271,22 +1666,22 @@
     }
 
     function playClickWin() {
-      playTone(523.25, 0.08, "sine", 0.14, 0);
-      playTone(659.25, 0.12, "sine", 0.14, 0.06);
+      playTone(523.25, 0.08, "sine", 0.13, 0);
+      playTone(659.25, 0.12, "sine", 0.13, 0.06);
     }
 
     function playUndo() {
-      playTone(360, 0.09, "triangle", 0.1, 0);
+      playTone(360, 0.09, "triangle", 0.09, 0);
     }
 
     function playShuffleTick() {
-      playTone(300 + Math.random() * 450, 0.04, "square", 0.05, 0);
+      playTone(340 + Math.random() * 420, 0.035, "sine", 0.05, 0);
     }
 
     function playFanfare() {
       const notes = [523.25, 659.25, 783.99, 1046.5];
       notes.forEach((f, idx) => {
-        playTone(f, idx === 3 ? 0.45 : 0.14, "triangle", 0.18, idx * 0.11);
+        playTone(f, idx === 3 ? 0.45 : 0.14, "triangle", 0.16, idx * 0.11);
       });
     }
 
@@ -1303,11 +1698,11 @@
     resizeConfetti();
 
     function launchConfetti() {
-      const colors = ["#facc15", "#10b981", "#a855f7", "#38bdf8", "#f43f5e", "#ffffff"];
-      for (let i = 0; i < 150; i++) {
+      const colors = ["#f59e0b", "#059669", "#5b21b6", "#2563eb", "#ec4899", "#fbbf24"];
+      for (let i = 0; i < 140; i++) {
         confettiParticles.push({
           x: window.innerWidth * (0.2 + Math.random() * 0.6),
-          y: window.innerHeight * 0.35,
+          y: window.innerHeight * 0.32,
           vx: (Math.random() - 0.5) * 14,
           vy: (Math.random() - 0.8) * 15,
           size: 5 + Math.random() * 6,
@@ -1334,7 +1729,7 @@
         confettiCtx.rotate((p.rot * Math.PI) / 180);
         confettiCtx.fillStyle = p.color;
         confettiCtx.globalAlpha = Math.min(1, p.life / 35);
-        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.6);
+        confettiCtx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.55);
         confettiCtx.restore();
       });
 
@@ -1388,7 +1783,7 @@
     function getRoundLabel(roundIdx, totalRounds) {
       const rem = totalRounds - roundIdx;
       if (rem === 1) return "결승전";
-      if (rem === 2) return "준결승 (4강)";
+      if (rem === 2) return "준결승";
       return `${Math.pow(2, rem)}강`;
     }
 
@@ -1402,7 +1797,6 @@
       const firstRoundMatches = size / 2;
       const byeCount = size - n;
 
-      // 부전승이 1라운드에서 서로 만나지 않도록 전체 대진에 균등 분산 배치
       const byeMatchIndices = new Set();
       for (let i = 0; i < byeCount; i++) {
         byeMatchIndices.add(Math.floor((i * firstRoundMatches) / byeCount));
@@ -1411,7 +1805,6 @@
       const rounds = [];
       let pIdx = 0;
 
-      // 1라운드 생성
       const r0 = [];
       for (let m = 0; m < firstRoundMatches; m++) {
         if (byeMatchIndices.has(m)) {
@@ -1440,7 +1833,6 @@
       }
       rounds.push(r0);
 
-      // 2라운드 ~ 결승 빈 슬롯 생성
       for (let r = 1; r < totalRounds; r++) {
         const count = size / Math.pow(2, r + 1);
         const col = [];
@@ -1457,7 +1849,6 @@
         rounds.push(col);
       }
 
-      // 1라운드 부전승 자동 진출 반영
       if (totalRounds > 1) {
         r0.forEach((match, m) => {
           if (match.isByeMatch && match.winnerSide) {
@@ -1490,7 +1881,6 @@
       if (match.isByeMatch) return;
       if (!match.p1 || !match.p2) return;
 
-      // 이미 선택된 승자를 다시 클릭하면 취소(Undo)
       if (match.winnerSide === side) {
         match.winnerSide = null;
         clearDownstream(bracket.rounds, r, m);
@@ -1500,7 +1890,6 @@
         return;
       }
 
-      // 기존 승자를 변경하는 경우 하위 라운드 정리
       if (match.winnerSide && match.winnerSide !== side) {
         clearDownstream(bracket.rounds, r, m);
       }
@@ -1514,7 +1903,6 @@
         bracket.rounds[r + 1][nextM][slot] = winner;
         playClickWin();
       } else {
-        // 결승 우승!
         playFanfare();
         launchConfetti();
         showCelebrateModal(game, winner);
@@ -1529,7 +1917,7 @@
       const players = getEligiblePlayers(game);
       if (players.length < 2) {
         if (state.mode === "simultaneous") {
-          alert(`${game === "gemblo" ? "젬블로" : "오델로"} 팀에 최소 2명 이상 배정되어 있어야 추첨할 수 있습니다.\n먼저 [⚡ 종목 배정하기]에서 학생을 배정해 주세요.`);
+          alert(`${game === "gemblo" ? "젬블로" : "오델로"} 팀에 최소 2명 이상 배정되어 있어야 추첨할 수 있습니다.\n먼저 [종목 배정]에서 학생을 배정해 주세요.`);
           openAssignModal();
         } else {
           alert("최소 2명 이상의 학생이 필요합니다.");
@@ -1555,7 +1943,7 @@
       const gPlayers = getEligiblePlayers("gemblo");
       const oPlayers = getEligiblePlayers("othello");
       if (gPlayers.length < 2 && oPlayers.length < 2) {
-        alert("먼저 [⚡ 종목 배정하기]에서 젬블로와 오델로 참가자를 배정해 주세요.");
+        alert("먼저 [종목 배정]에서 젬블로와 오델로 참가자를 배정해 주세요.");
         openAssignModal();
         return;
       }
@@ -1594,10 +1982,11 @@
         const preview = shuffleArray(players);
         container.innerHTML = `
           <div class="empty-state">
-            <h3>🎲 대진표 제비뽑기 진행 중...</h3>
+            <div class="empty-icon">${ICONS.shuffle("icon icon-lg")}</div>
+            <h3>대진표 제비뽑기 진행 중</h3>
             <p>공정한 무작위 추첨으로 대진을 구성하고 있습니다.</p>
             <div class="roster-chips">
-              ${preview.map((p) => `<span class="roster-chip shuffling">${p.num} ${p.name}</span>`).join("")}
+              ${preview.map((p) => `<span class="roster-chip shuffling"><span>${p.num}</span>${p.name}</span>`).join("")}
             </div>
           </div>
         `;
@@ -1628,7 +2017,7 @@
       nav.innerHTML = CLASS_NAMES.map((cls) => {
         const active = cls === state.currentClass ? "active" : "";
         const count = state.classes[cls].roster.length;
-        return `<button class="class-tab ${active}" onclick="selectClass('${cls}')">${cls} (${count})</button>`;
+        return `<button class="class-tab ${active}" onclick="selectClass('${cls}')">${cls}<span class="tab-cnt">${count}</span></button>`;
       }).join("");
     }
 
@@ -1639,7 +2028,9 @@
       btnSingle.className = "mode-btn" + (state.mode === "single" ? " active-single" : "");
 
       const btnSound = document.getElementById("btn-sound");
-      btnSound.textContent = state.soundOn ? "🔊 소리 ON" : "🔇 소리 OFF";
+      btnSound.innerHTML = state.soundOn
+        ? `${ICONS.volumeOn("icon")} 소리 ON`
+        : `${ICONS.volumeOff("icon")} 소리 OFF`;
 
       const subLeft = document.getElementById("sub-left-controls");
       const cData = getClassData();
@@ -1649,16 +2040,16 @@
         const oCount = getEligiblePlayers("othello").length;
         const noneCount = cData.roster.length - gCount - oCount;
         subLeft.innerHTML = `
-          <button class="btn btn-primary" onclick="openAssignModal()">⚡ 종목 배정하기</button>
-          <button class="btn btn-gold" onclick="drawBothSimultaneous()">🎲 양쪽 동시 추첨</button>
-          <span class="status-pill ok">✓ 1인 1종목 · 중복 0명</span>
+          <button class="btn btn-primary" onclick="openAssignModal()">${ICONS.sliders("icon icon-sm")} 종목 배정</button>
+          <button class="btn btn-accent" onclick="drawBothSimultaneous()">${ICONS.shuffle("icon icon-sm")} 양쪽 동시 추첨</button>
+          <span class="status-pill ok"><span class="status-dot"></span> 1인 1종목 · 중복 0명</span>
           <span class="status-pill">젬블로 ${gCount}명 · 오델로 ${oCount}명${noneCount > 0 ? ` · 미배정 ${noneCount}명` : ""}</span>
         `;
       } else {
         subLeft.innerHTML = `
-          <span class="status-pill">🎯 단일 게임 모드: 전체 학급(${cData.roster.length}명)이 종목별로 독립 토너먼트 진행</span>
-          <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">🎲 젬블로 전체 추첨</button>
-          <button class="btn btn-othello" onclick="drawSingleGame('othello')">🎲 오델로 전체 추첨</button>
+          <span class="status-pill">단일 게임 모드 · 학급 전체 ${cData.roster.length}명 독립 진행</span>
+          <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">${ICONS.shuffle("icon icon-sm")} 젬블로 전체 추첨</button>
+          <button class="btn btn-othello" onclick="drawSingleGame('othello')">${ICONS.shuffle("icon icon-sm")} 오델로 전체 추첨</button>
         `;
       }
     }
@@ -1679,28 +2070,32 @@
       const metaEl = document.getElementById(`meta-${game}`);
       const eligible = getEligiblePlayers(game);
       const bracket = getActiveBrackets()[game];
+      const gameName = game === "gemblo" ? "젬블로" : "오델로";
+      const gameIcon = game === "gemblo" ? ICONS.gemblo("icon icon-lg") : ICONS.othello("icon icon-lg");
 
-      metaEl.textContent = `${eligible.length}명 참가`;
+      metaEl.textContent = `${eligible.length}명`;
 
       if (!bracket) {
         if (state.mode === "simultaneous" && eligible.length < 2) {
           container.innerHTML = `
             <div class="empty-state">
-              <h3>${game === "gemblo" ? "💎 젬블로" : "⚫ 오델로"} 참가자를 배정해 주세요</h3>
-              <p>동시 진행 모드에서는 한 학생이 두 게임에 중복 출전하지 않도록<br/>먼저 참가 종목을 나누어 배정합니다.</p>
-              <button class="btn btn-primary" onclick="openAssignModal()">⚡ 종목 배정 열기</button>
+              <div class="empty-icon">${gameIcon}</div>
+              <h3>${gameName} 참가자를 배정해 주세요</h3>
+              <p>동시 진행 모드에서는 한 학생이 두 게임에 중복 출전하지 않도록<br/>먼저 종목별로 참가 학생을 나누어 배정합니다.</p>
+              <button class="btn btn-primary" onclick="openAssignModal()">${ICONS.sliders("icon icon-sm")} 종목 배정 열기</button>
             </div>
           `;
         } else {
           container.innerHTML = `
             <div class="empty-state">
-              <h3>${game === "gemblo" ? "💎 젬블로" : "⚫ 오델로"} 출전 명단 (${eligible.length}명)</h3>
-              <p>아래 학생들로 제비뽑기를 진행하면 공정한 부전승 분산 대진표가 자동 생성됩니다.</p>
+              <div class="empty-icon">${gameIcon}</div>
+              <h3>${gameName} 출전 명단 (${eligible.length}명)</h3>
+              <p>제비뽑기를 시작하면 부전승이 균등하게 분산된 대진표가 자동 생성됩니다.</p>
               <div class="roster-chips">
-                ${eligible.map((p) => `<span class="roster-chip">${p.num} ${p.name}</span>`).join("")}
+                ${eligible.map((p) => `<span class="roster-chip"><span>${p.num}</span>${p.name}</span>`).join("")}
               </div>
               <button class="btn ${game === "gemblo" ? "btn-gemblo" : "btn-othello"}" onclick="drawSingleGame('${game}')">
-                🎲 지금 제비뽑기 시작
+                ${ICONS.shuffle("icon icon-sm")} 제비뽑기 시작
               </button>
             </div>
           `;
@@ -1725,14 +2120,14 @@
               if (!p) {
                 return `
                   <div class="player-slot disabled" data-side="${side}">
-                    <div class="player-left"><span class="player-name">대기 중...</span></div>
+                    <div class="player-left"><span class="player-name">대기 중</span></div>
                   </div>
                 `;
               }
               if (p.isBye) {
                 return `
                   <div class="player-slot bye" data-side="${side}">
-                    <div class="player-left"><span class="player-name">부전승 (BYE)</span></div>
+                    <div class="player-left"><span class="player-name">부전승</span></div>
                   </div>
                 `;
               }
@@ -1749,7 +2144,11 @@
                 .filter(Boolean)
                 .join(" ");
 
-              const badge = isChampPath ? "👑" : isWinner ? "✔" : "";
+              const badge = isChampPath
+                ? ICONS.crown("icon icon-sm")
+                : isWinner
+                ? ICONS.check("icon icon-sm")
+                : "";
               return `
                 <div class="${classes}" data-side="${side}" onclick="onSelectWinner('${game}', ${rIdx}, ${mIdx}, '${side}')">
                   <div class="player-left">
@@ -1778,14 +2177,13 @@
         `;
       });
 
-      // 최종 우승자 박스
       colsHtml += `
         <div class="champion-col">
           <div class="champion-box ${champion ? "crowned" : ""}" id="champ-box-${game}">
-            <div class="champion-trophy">${champion ? "🏆" : "🎯"}</div>
+            <div class="champion-icon-wrap">${ICONS.trophy("icon icon-lg")}</div>
             <div class="champion-label">CHAMPION</div>
             <div class="champion-name">${champion ? `${champion.num} ${champion.name}` : "우승자 대기"}</div>
-            <div class="champion-sub">${champion ? "🎉 1만원 상품권!" : "승자를 클릭해 진행"}</div>
+            <div class="champion-sub">${champion ? "1만원 상품권 확정" : "승자를 클릭해 진행"}</div>
           </div>
         </div>
       `;
@@ -1798,7 +2196,25 @@
       `;
     }
 
-    /* ================= 실시간 SVG 승자의 길 커넥터 ================= */
+    /* ================= 건축적 라운드 엘보우 SVG 커넥터 ================= */
+    function makeRoundedElbow(p1, p2) {
+      const midX = (p1.x + p2.x) / 2;
+      const dy = p2.y - p1.y;
+      if (Math.abs(dy) < 1) {
+        return `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
+      }
+      const r = Math.min(8, Math.abs(dy) / 2, Math.abs(p2.x - p1.x) / 4);
+      const dirY = dy > 0 ? 1 : -1;
+      return [
+        `M ${p1.x} ${p1.y}`,
+        `L ${midX - r} ${p1.y}`,
+        `Q ${midX} ${p1.y} ${midX} ${p1.y + dirY * r}`,
+        `L ${midX} ${p2.y - dirY * r}`,
+        `Q ${midX} ${p2.y} ${midX + r} ${p2.y}`,
+        `L ${p2.x} ${p2.y}`
+      ].join(" ");
+    }
+
     function drawSvgConnectors(game) {
       const canvas = document.getElementById(`canvas-${game}`);
       const svg = document.getElementById(`svg-${game}`);
@@ -1809,13 +2225,13 @@
       svg.setAttribute("width", canvas.scrollWidth);
       svg.setAttribute("height", canvas.scrollHeight);
 
-      const accentColor = game === "gemblo" ? "#10b981" : "#a855f7";
-      const goldColor = "#facc15";
-      const baseColor = "#334155";
+      const accentColor = game === "gemblo" ? "#059669" : "#5b21b6";
+      const goldColor = "#f59e0b";
+      const baseColor = "#cbd5e1";
       const champion = getChampion(bracket);
       const champId = champion ? champion.id : null;
 
-      let paths = [];
+      const paths = [];
 
       const relPoint = (el, side) => {
         const r = el.getBoundingClientRect();
@@ -1825,12 +2241,6 @@
         };
       };
 
-      const makeElbowPath = (p1, p2) => {
-        const midX = (p1.x + p2.x) / 2;
-        return `M ${p1.x} ${p1.y} L ${midX} ${p1.y} L ${midX} ${p2.y} L ${p2.x} ${p2.y}`;
-      };
-
-      // 라운드 간 연결선
       for (let r = 0; r < bracket.rounds.length - 1; r++) {
         bracket.rounds[r].forEach((match, m) => {
           const cardEl = canvas.querySelector(`.match-card[data-round="${r}"][data-match="${m}"]`);
@@ -1846,7 +2256,7 @@
 
           const pStart = relPoint(startEl, "right");
           const pEnd = relPoint(targetSlotEl, "left");
-          const d = makeElbowPath(pStart, pEnd);
+          const d = makeRoundedElbow(pStart, pEnd);
 
           const winner = match.winnerSide ? match[match.winnerSide] : null;
           const isChampPath = champId && winner && winner.id === champId;
@@ -1854,23 +2264,22 @@
           if (isChampPath) {
             paths.push({
               priority: 3,
-              html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3.2" stroke-linecap="round" style="filter:drop-shadow(0 0 6px rgba(250,204,21,0.75));" />`
+              html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3" stroke-linecap="round" />`
             });
           } else if (winner) {
             paths.push({
               priority: 2,
-              html: `<path d="${d}" fill="none" stroke="${accentColor}" stroke-width="2.6" stroke-linecap="round" style="filter:drop-shadow(0 0 5px ${accentColor});" />`
+              html: `<path d="${d}" fill="none" stroke="${accentColor}" stroke-width="2.4" stroke-linecap="round" />`
             });
           } else {
             paths.push({
               priority: 1,
-              html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.6" />`
+              html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.5" />`
             });
           }
         });
       }
 
-      // 결승 -> 챔피언 박스 연결선
       const finalRoundIdx = bracket.rounds.length - 1;
       const finalMatch = bracket.rounds[finalRoundIdx][0];
       const finalCardEl = canvas.querySelector(`.match-card[data-round="${finalRoundIdx}"][data-match="0"]`);
@@ -1881,21 +2290,20 @@
           : finalCardEl;
         const pStart = relPoint(startEl, "right");
         const pEnd = relPoint(champBoxEl, "left");
-        const d = makeElbowPath(pStart, pEnd);
+        const d = makeRoundedElbow(pStart, pEnd);
         if (champion) {
           paths.push({
             priority: 3,
-            html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3.5" stroke-linecap="round" style="filter:drop-shadow(0 0 7px rgba(250,204,21,0.85));" />`
+            html: `<path d="${d}" fill="none" stroke="${goldColor}" stroke-width="3.2" stroke-linecap="round" />`
           });
         } else {
           paths.push({
             priority: 1,
-            html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.6" stroke-dasharray="4 4" />`
+            html: `<path d="${d}" fill="none" stroke="${baseColor}" stroke-width="1.5" stroke-dasharray="4 4" />`
           });
         }
       }
 
-      // 우선순위 순으로 렌더링하여 골드/승자 선이 항상 위에 오도록 배치
       paths.sort((a, b) => a.priority - b.priority);
       svg.innerHTML = paths.map((p) => p.html).join("");
     }
@@ -1934,15 +2342,15 @@
       renderAll();
     }
 
-    /* ================= 종목 배정 모달 (중복 방지) ================= */
+    /* ================= 종목 배정 모달 ================= */
     function openAssignModal() {
       const cData = getClassData();
       tempAssignment = {};
       cData.roster.forEach((s) => {
         tempAssignment[s.id] = cData.simultaneous.assignment[s.id] || "none";
       });
-      document.getElementById("assign-modal-title").textContent =
-        `⚡ [${state.currentClass}] 종목 배정 (1인 1종목 중복 방지)`;
+      document.getElementById("assign-modal-title").innerHTML =
+        `${ICONS.sliders("icon")} [${state.currentClass}] 종목 배정 · 1인 1종목`;
       renderAssignModal();
       openModal("modal-assign");
     }
@@ -1993,10 +2401,10 @@
         else nList.push(s);
       });
 
-      // 실제 Set 교집합으로 중복 0명 검증
       const gSet = new Set(gList.map((s) => s.id));
       const dupCount = oList.filter((s) => gSet.has(s.id)).length;
-      document.getElementById("assign-dup-badge").textContent = `✓ 중복 ${dupCount}명 검증됨`;
+      document.getElementById("assign-dup-badge").innerHTML =
+        `<span class="status-dot"></span> 중복 ${dupCount}명 검증됨`;
 
       document.getElementById("cnt-assign-gemblo").textContent = `${gList.length}명`;
       document.getElementById("cnt-assign-none").textContent = `${nList.length}명`;
@@ -2007,18 +2415,18 @@
         let btns = "";
         if (col === "gemblo") {
           btns = `
-            <button class="mini-btn to-n" onclick="moveAssign('${s.id}','none')">제외</button>
-            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로→</button>
+            <button class="mini-btn" onclick="moveAssign('${s.id}','none')">제외</button>
+            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로</button>
           `;
         } else if (col === "none") {
           btns = `
-            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">←젬블로</button>
-            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로→</button>
+            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">젬블로</button>
+            <button class="mini-btn to-o" onclick="moveAssign('${s.id}','othello')">오델로</button>
           `;
         } else {
           btns = `
-            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">←젬블로</button>
-            <button class="mini-btn to-n" onclick="moveAssign('${s.id}','none')">제외</button>
+            <button class="mini-btn to-g" onclick="moveAssign('${s.id}','gemblo')">젬블로</button>
+            <button class="mini-btn" onclick="moveAssign('${s.id}','none')">제외</button>
           `;
         }
         return `
@@ -2033,15 +2441,15 @@
         `;
       };
 
+      const emptyMsg = (text) =>
+        `<div style="text-align:center;color:var(--ink-muted);padding:24px 10px;font-size:0.8rem;">${text}</div>`;
+
       document.getElementById("list-assign-gemblo").innerHTML =
-        gList.map((s) => renderItem(s, "gemblo")).join("") ||
-        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">배정된 학생 없음</div>`;
+        gList.map((s) => renderItem(s, "gemblo")).join("") || emptyMsg("배정된 학생 없음");
       document.getElementById("list-assign-none").innerHTML =
-        nList.map((s) => renderItem(s, "none")).join("") ||
-        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">모두 배정 완료!</div>`;
+        nList.map((s) => renderItem(s, "none")).join("") || emptyMsg("전원 배정 완료");
       document.getElementById("list-assign-othello").innerHTML =
-        oList.map((s) => renderItem(s, "othello")).join("") ||
-        `<div style="text-align:center;color:var(--text-muted);padding:20px;font-size:0.82rem;">배정된 학생 없음</div>`;
+        oList.map((s) => renderItem(s, "othello")).join("") || emptyMsg("배정된 학생 없음");
     }
 
     function saveAssignment(drawImmediately) {
@@ -2071,7 +2479,8 @@
 
     /* ================= 명단 관리 모달 ================= */
     function openRosterModal() {
-      document.getElementById("roster-modal-title").textContent = `👥 [${state.currentClass}] 학급 명단 관리`;
+      document.getElementById("roster-modal-title").innerHTML =
+        `${ICONS.users("icon")} [${state.currentClass}] 학급 명단 관리`;
       renderRosterTable();
       openModal("modal-roster");
     }
@@ -2084,12 +2493,12 @@
           (s, idx) => `
           <tr>
             <td><strong>${s.num}</strong></td>
-            <td>${s.name}</td>
+            <td style="font-weight:600;">${s.name}</td>
             <td>
               <button class="mini-btn" onclick="toggleStudentGender(${idx})">${s.gender}</button>
             </td>
             <td>
-              <button class="mini-btn" style="color:#fca5a5;border-color:#7f1d1d;" onclick="deleteStudent(${idx})">삭제</button>
+              <button class="mini-btn to-del" onclick="deleteStudent(${idx})">삭제</button>
             </td>
           </tr>
         `
@@ -2155,6 +2564,8 @@
 
     /* ================= 우승자 현황 모달 ================= */
     function openWinnersModal() {
+      document.getElementById("winners-modal-title").innerHTML =
+        `${ICONS.award("icon")} 4개 학급 우승자 현황 (1만원 상품권)`;
       const grid = document.getElementById("winners-grid");
       grid.innerHTML = CLASS_NAMES.map((cls) => {
         const simG = getChampion(state.classes[cls].simultaneous.brackets.gemblo);
@@ -2162,15 +2573,18 @@
         const sngG = getChampion(state.classes[cls].single.brackets.gemblo);
         const sngO = getChampion(state.classes[cls].single.brackets.othello);
 
-        const fmt = (p) => (p ? `<strong style="color:var(--gold);">🏆 ${p.num} ${p.name}</strong>` : `<span style="color:var(--text-muted);">미정</span>`);
+        const fmt = (p) =>
+          p
+            ? `<span class="winner-tag">${ICONS.crown("icon icon-sm")} ${p.num}번 ${p.name}</span>`
+            : `<span style="color:var(--ink-muted); font-size:0.78rem;">미정</span>`;
 
         return `
           <div class="winner-class-card">
-            <h4>${cls}</h4>
-            <div class="winner-row"><span>⚡ 동시 · 💎 젬블로</span>${fmt(simG)}</div>
-            <div class="winner-row"><span>⚡ 동시 · ⚫ 오델로</span>${fmt(simO)}</div>
-            <div class="winner-row"><span>🎯 단일 · 💎 젬블로</span>${fmt(sngG)}</div>
-            <div class="winner-row"><span>🎯 단일 · ⚫ 오델로</span>${fmt(sngO)}</div>
+            <h4><span>${cls}</span><span class="assign-count">${state.classes[cls].roster.length}명</span></h4>
+            <div class="winner-row"><span class="winner-row-label">동시 진행 · 젬블로</span>${fmt(simG)}</div>
+            <div class="winner-row"><span class="winner-row-label">동시 진행 · 오델로</span>${fmt(simO)}</div>
+            <div class="winner-row"><span class="winner-row-label">단일 게임 · 젬블로</span>${fmt(sngG)}</div>
+            <div class="winner-row"><span class="winner-row-label">단일 게임 · 오델로</span>${fmt(sngO)}</div>
           </div>
         `;
       }).join("");
@@ -2178,26 +2592,26 @@
     }
 
     function copyWinnersText() {
-      const lines = ["[학기말 보드게임 토너먼트 우승자 현황 (1만원 상품권)]"];
+      const lines = ["[학기말 보드게임 토너먼트 우승자 현황 - 1만원 상품권]"];
       CLASS_NAMES.forEach((cls) => {
         const simG = getChampion(state.classes[cls].simultaneous.brackets.gemblo);
         const simO = getChampion(state.classes[cls].simultaneous.brackets.othello);
         const sngG = getChampion(state.classes[cls].single.brackets.gemblo);
         const sngO = getChampion(state.classes[cls].single.brackets.othello);
         const f = (p) => (p ? `${p.num}번 ${p.name}` : "미정");
-        lines.push(`\n■ ${cls}`);
-        lines.push(`- [동시진행] 젬블로: ${f(simG)} / 오델로: ${f(simO)}`);
+        lines.push(`\n[${cls}]`);
+        lines.push(`- 동시 진행 | 젬블로: ${f(simG)} / 오델로: ${f(simO)}`);
         if (sngG || sngO) {
-          lines.push(`- [단일게임] 젬블로: ${f(sngG)} / 오델로: ${f(sngO)}`);
+          lines.push(`- 단일 게임 | 젬블로: ${f(sngG)} / 오델로: ${f(sngO)}`);
         }
       });
       navigator.clipboard.writeText(lines.join("\n")).then(() => {
-        alert("우승자 현황 텍스트가 클립보드에 복사되었습니다!");
+        alert("우승자 현황 텍스트가 클립보드에 복사되었습니다.");
       });
     }
 
     function showCelebrateModal(game, winner) {
-      const gameLabel = game === "gemblo" ? "💎 젬블로 (GEMBLO)" : "⚫ 오델로 (OTHELLO)";
+      const gameLabel = game === "gemblo" ? "젬블로 (GEMBLO)" : "오델로 (OTHELLO)";
       document.getElementById("celebrate-game-badge").textContent = `${state.currentClass} · ${gameLabel}`;
       document.getElementById("celebrate-name").textContent = `${winner.num}번 ${winner.name}`;
       openModal("modal-celebrate");
@@ -2211,14 +2625,14 @@
       document.getElementById(id).classList.remove("open");
     }
 
-    // 창 크기 변경 시 SVG 연결선 및 폭죽 캔버스 재계산
     window.addEventListener("resize", () => {
       resizeConfetti();
       drawSvgConnectors("gemblo");
       drawSvgConnectors("othello");
     });
 
-    // 초기 실행
+    // 초기화
+    mountStaticIcons();
     renderAll();
   </script>
 </body>
