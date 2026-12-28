@@ -175,9 +175,7 @@
       border-radius: 999px;
     }
 
-    .class-tab:hover {
-      color: var(--ink-primary);
-    }
+    .class-tab:hover { color: var(--ink-primary); }
 
     .class-tab.active {
       background: var(--bg-surface);
@@ -261,73 +259,49 @@
       transform: translateY(-0.5px);
     }
 
-    .btn:active {
-      transform: translateY(0);
-    }
+    .btn:active { transform: translateY(0); }
 
     .btn-primary {
       background: var(--ink-primary);
       border-color: var(--ink-primary);
       color: #ffffff;
     }
-    .btn-primary:hover {
-      background: #1e293b;
-      border-color: #1e293b;
-    }
+    .btn-primary:hover { background: #1e293b; border-color: #1e293b; }
 
     .btn-accent {
       background: var(--brand-accent);
       border-color: var(--brand-accent);
       color: #ffffff;
     }
-    .btn-accent:hover {
-      background: var(--brand-accent-hover);
-      border-color: var(--brand-accent-hover);
-    }
+    .btn-accent:hover { background: var(--brand-accent-hover); border-color: var(--brand-accent-hover); }
 
     .btn-gemblo {
       background: var(--gemblo-soft);
       border-color: var(--gemblo-border);
       color: var(--gemblo-dark);
     }
-    .btn-gemblo:hover {
-      background: #d1fae5;
-      border-color: #6ee7b7;
-    }
+    .btn-gemblo:hover { background: #d1fae5; border-color: #6ee7b7; }
 
     .btn-othello {
       background: var(--othello-soft);
       border-color: var(--othello-border);
       color: var(--othello-dark);
     }
-    .btn-othello:hover {
-      background: #ede9fe;
-      border-color: #c4b5fd;
-    }
+    .btn-othello:hover { background: #ede9fe; border-color: #c4b5fd; }
 
     .btn-gold {
       background: var(--gold-soft);
       border-color: var(--gold-border);
       color: #92400e;
     }
-    .btn-gold:hover {
-      background: #fef3c7;
-      border-color: #fbbf24;
-    }
+    .btn-gold:hover { background: #fef3c7; border-color: #fbbf24; }
 
     .btn-danger {
       background: var(--bg-surface);
       border-color: var(--danger-border);
       color: var(--danger);
     }
-    .btn-danger:hover {
-      background: var(--danger-soft);
-      border-color: #fca5a5;
-    }
-
-    .btn-icon-only {
-      padding: 7px 9px;
-    }
+    .btn-danger:hover { background: var(--danger-soft); border-color: #fca5a5; }
 
     /* 서브 액션 바 */
     .sub-bar {
@@ -448,6 +422,7 @@
       display: flex;
       align-items: center;
       gap: 10px;
+      flex-wrap: wrap;
     }
 
     .game-emblem {
@@ -475,7 +450,7 @@
     .panel-title-block {
       display: flex;
       align-items: baseline;
-      gap: 8px;
+      gap: 7px;
     }
 
     .panel-title {
@@ -491,6 +466,25 @@
       letter-spacing: 0.08em;
       color: var(--ink-muted);
       text-transform: uppercase;
+    }
+
+    .format-badge {
+      font-size: 0.71rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .gemblo .format-badge {
+      background: var(--gemblo-soft);
+      color: var(--gemblo-dark);
+      border: 1px solid var(--gemblo-border);
+    }
+
+    .othello .format-badge {
+      background: var(--othello-soft);
+      color: var(--othello-dark);
+      border: 1px solid var(--othello-border);
     }
 
     .panel-meta {
@@ -512,7 +506,7 @@
     .bracket-scroll {
       flex: 1;
       overflow: auto;
-      padding: 20px 18px;
+      padding: 18px 18px;
       position: relative;
       display: flex;
       align-items: center;
@@ -526,7 +520,7 @@
       position: relative;
       display: flex;
       align-items: stretch;
-      gap: 36px;
+      gap: 40px;
       min-height: 100%;
       padding: 8px 14px;
       margin: 0 auto;
@@ -545,7 +539,7 @@
       display: flex;
       flex-direction: column;
       z-index: 2;
-      min-width: 150px;
+      min-width: 156px;
     }
 
     .round-label {
@@ -557,7 +551,7 @@
       text-transform: uppercase;
       margin-bottom: 12px;
       padding: 3px 10px;
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.9);
       border: 1px solid var(--border-hairline);
       border-radius: 999px;
       align-self: center;
@@ -583,13 +577,39 @@
       position: relative;
     }
 
-    .match-card:hover {
-      box-shadow: var(--shadow-sm);
-    }
+    .match-card:hover { box-shadow: var(--shadow-sm); }
 
     .match-card.champ-match {
       border-color: var(--gold-bright);
       box-shadow: 0 4px 16px rgba(245, 158, 11, 0.18);
+    }
+
+    /* 4인용 조별 카드 헤더 */
+    .match-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 10px;
+      background: #f8fafc;
+      border-bottom: 1px solid #eef2f6;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--ink-secondary);
+      letter-spacing: -0.01em;
+    }
+
+    .match-head-tag {
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 1px 6px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--ink-secondary);
+    }
+
+    .match-head-tag.bye-tag {
+      background: var(--gemblo-soft);
+      color: var(--gemblo-dark);
     }
 
     .player-slot {
@@ -598,13 +618,20 @@
       justify-content: space-between;
       gap: 6px;
       padding: 7px 10px;
-      min-height: 35px;
+      min-height: 34px;
       font-size: 0.85rem;
       font-weight: 600;
       color: var(--ink-primary);
       cursor: pointer;
       transition: background 0.14s ease, color 0.14s ease;
       position: relative;
+    }
+
+    /* 4인용 카드는 한 화면에 4개 조가 깔끔하게 들어가도록 슬롯 높이를 미세 최적화 */
+    .gemblo .player-slot {
+      padding: 5.5px 10px;
+      min-height: 30px;
+      font-size: 0.83rem;
     }
 
     .player-slot + .player-slot {
@@ -624,7 +651,7 @@
     .player-slot.bye {
       cursor: default;
       color: var(--ink-muted);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 500;
       background: #f8fafc;
     }
@@ -698,7 +725,7 @@
     .player-slot.loser {
       color: var(--ink-muted);
       background: #fcfcfd;
-      opacity: 0.52;
+      opacity: 0.5;
     }
     .player-slot.loser .player-name {
       text-decoration: line-through;
@@ -719,7 +746,7 @@
       padding: 18px 14px;
       border-radius: 14px;
       border: 1.5px dashed var(--border-strong);
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       text-align: center;
       transition: all 0.25s ease;
     }
@@ -756,9 +783,7 @@
       color: var(--ink-muted);
       margin-bottom: 5px;
     }
-    .champion-box.crowned .champion-label {
-      color: var(--gold);
-    }
+    .champion-box.crowned .champion-label { color: var(--gold); }
 
     .champion-name {
       font-size: 1.08rem;
@@ -774,9 +799,7 @@
       color: var(--ink-muted);
       margin-top: 4px;
     }
-    .champion-box.crowned .champion-sub {
-      color: #b45309;
-    }
+    .champion-box.crowned .champion-sub { color: #b45309; }
 
     /* 빈 상태 / 추첨 전 명단 */
     .empty-state {
@@ -784,7 +807,7 @@
       text-align: center;
       max-width: 460px;
       padding: 28px 24px;
-      background: rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.94);
       border: 1px solid var(--border-hairline);
       border-radius: 16px;
       box-shadow: var(--shadow-sm);
@@ -895,9 +918,7 @@
       box-shadow: var(--shadow-modal);
     }
 
-    .modal.modal-sm {
-      max-width: 440px;
-    }
+    .modal.modal-sm { max-width: 440px; }
 
     .modal-header {
       display: flex;
@@ -931,10 +952,7 @@
       cursor: pointer;
       transition: all 0.14s ease;
     }
-    .modal-close:hover {
-      background: var(--bg-muted);
-      color: var(--ink-primary);
-    }
+    .modal-close:hover { background: var(--bg-muted); color: var(--ink-primary); }
 
     .modal-body {
       padding: 18px 20px;
@@ -1045,10 +1063,7 @@
     .gender-m { background: #eff6ff; color: #2563eb; }
     .gender-f { background: #fdf2f8; color: #db2777; }
 
-    .move-btns {
-      display: flex;
-      gap: 4px;
-    }
+    .move-btns { display: flex; gap: 4px; }
 
     .mini-btn {
       border: 1px solid var(--border-hairline);
@@ -1114,9 +1129,7 @@
       text-align: left;
     }
 
-    .roster-table tr:last-child td {
-      border-bottom: none;
-    }
+    .roster-table tr:last-child td { border-bottom: none; }
 
     .roster-table th {
       color: var(--ink-secondary);
@@ -1234,9 +1247,7 @@
       line-height: 1.5;
     }
 
-    .celebrate-desc strong {
-      color: var(--gold);
-    }
+    .celebrate-desc strong { color: var(--gold); }
 
     /* 스크롤바 */
     ::-webkit-scrollbar { width: 8px; height: 8px; }
@@ -1292,7 +1303,7 @@
 
     <!-- 메인 50:50 대진표 영역 -->
     <main class="arena" id="arena">
-      <!-- 좌측: 젬블로 -->
+      <!-- 좌측: 젬블로 (4인용) -->
       <section class="game-panel gemblo" id="panel-gemblo">
         <div class="panel-header">
           <div class="panel-title-wrap">
@@ -1301,6 +1312,7 @@
               <h2 class="panel-title">젬블로</h2>
               <span class="panel-subtitle">GEMBLO</span>
             </div>
+            <span class="format-badge">4인 기준</span>
             <span class="panel-meta" id="meta-gemblo">0명</span>
           </div>
           <div class="panel-actions">
@@ -1310,7 +1322,7 @@
         <div class="bracket-scroll" id="scroll-gemblo"></div>
       </section>
 
-      <!-- 우측: 오델로 -->
+      <!-- 우측: 오델로 (2인용) -->
       <section class="game-panel othello" id="panel-othello">
         <div class="panel-header">
           <div class="panel-title-wrap">
@@ -1319,6 +1331,7 @@
               <h2 class="panel-title">오델로</h2>
               <span class="panel-subtitle">OTHELLO</span>
             </div>
+            <span class="format-badge">2인 기준</span>
             <span class="panel-meta" id="meta-othello">0명</span>
           </div>
           <div class="panel-actions">
@@ -1490,16 +1503,16 @@
       document.getElementById("btn-reset-brackets").innerHTML = `${ICONS.reset("icon icon-sm")} 대진 초기화`;
       document.getElementById("emblem-gemblo").innerHTML = ICONS.gemblo("icon");
       document.getElementById("emblem-othello").innerHTML = ICONS.othello("icon");
-      document.getElementById("btn-draw-gemblo").innerHTML = `${ICONS.shuffle("icon icon-sm")} 제비뽑기`;
-      document.getElementById("btn-draw-othello").innerHTML = `${ICONS.shuffle("icon icon-sm")} 제비뽑기`;
+      document.getElementById("btn-draw-gemblo").innerHTML = `${ICONS.shuffle("icon icon-sm")} 4인 제비뽑기`;
+      document.getElementById("btn-draw-othello").innerHTML = `${ICONS.shuffle("icon icon-sm")} 2인 제비뽑기`;
 
       document.getElementById("close-assign").innerHTML = ICONS.close("icon");
       document.getElementById("close-roster").innerHTML = ICONS.close("icon");
       document.getElementById("close-winners").innerHTML = ICONS.close("icon");
       document.getElementById("close-celebrate").innerHTML = ICONS.close("icon");
 
-      document.getElementById("head-assign-gemblo").innerHTML = `${ICONS.gemblo("icon icon-sm")} 젬블로 팀`;
-      document.getElementById("head-assign-othello").innerHTML = `${ICONS.othello("icon icon-sm")} 오델로 팀`;
+      document.getElementById("head-assign-gemblo").innerHTML = `${ICONS.gemblo("icon icon-sm")} 젬블로 (4인)`;
+      document.getElementById("head-assign-othello").innerHTML = `${ICONS.othello("icon icon-sm")} 오델로 (2인)`;
       document.getElementById("btn-save-and-draw").innerHTML = `${ICONS.shuffle("icon icon-sm")} 저장 후 양쪽 추첨`;
       document.getElementById("btn-add-student").innerHTML = `${ICONS.plus("icon icon-sm")} 학생 추가`;
       document.getElementById("btn-copy-winners").innerHTML = `${ICONS.copy("icon icon-sm")} 결과 텍스트 복사`;
@@ -1514,7 +1527,13 @@
       `;
     }
 
-    const STORAGE_KEY = "boardgame_tournament_2026_v2";
+    const STORAGE_KEY = "boardgame_tournament_2026_v3";
+    const LEGACY_STORAGE_KEY = "boardgame_tournament_2026_v2";
+
+    const GAME_CONFIG = {
+      gemblo: { name: "젬블로", en: "GEMBLO", groupSize: 4 },
+      othello: { name: "오델로", en: "OTHELLO", groupSize: 2 }
+    };
 
     const DEFAULT_CLASSES = {
       "의료기계 2-1": [
@@ -1617,22 +1636,71 @@
       };
     }
 
-    let state = loadState();
-    let tempAssignment = {};
-    let audioCtx = null;
-    let isShuffling = { gemblo: false, othello: false };
+    function migrateLegacy2PlayerBracket(oldBracket) {
+      if (!oldBracket || !Array.isArray(oldBracket.rounds)) return null;
+      return {
+        groupSize: 2,
+        size: oldBracket.size,
+        totalRounds: oldBracket.totalRounds,
+        rounds: oldBracket.rounds.map((round) =>
+          round.map((m) => ({
+            round: m.round,
+            index: m.index,
+            players: [m.p1 || null, m.p2 || null],
+            winnerIndex: m.winnerSide === "p1" ? 0 : m.winnerSide === "p2" ? 1 : null,
+            isByeMatch: Boolean(m.isByeMatch)
+          }))
+        )
+      };
+    }
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        if (!parsed.classes || !parsed.currentClass) return createInitialState();
-        return parsed;
+        const rawV3 = localStorage.getItem(STORAGE_KEY);
+        if (rawV3) {
+          const parsed = JSON.parse(rawV3);
+          if (parsed && parsed.classes && parsed.currentClass) return parsed;
+        }
+        // v2 데이터가 있으면 명단·종목배정·오델로 대진표를 자동 마이그레이션 (젬블로는 4인용 전환을 위해 초기화)
+        const rawV2 = localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (rawV2) {
+          const old = JSON.parse(rawV2);
+          if (old && old.classes) {
+            const migrated = createInitialState();
+            migrated.currentClass = old.currentClass || CLASS_NAMES[0];
+            migrated.mode = old.mode || "simultaneous";
+            migrated.view = old.view || "both";
+            migrated.soundOn = old.soundOn !== undefined ? old.soundOn : true;
+            CLASS_NAMES.forEach((cls) => {
+              if (!old.classes[cls]) return;
+              migrated.classes[cls].roster = old.classes[cls].roster || migrated.classes[cls].roster;
+              migrated.classes[cls].simultaneous.assignment =
+                (old.classes[cls].simultaneous && old.classes[cls].simultaneous.assignment) || {};
+              migrated.classes[cls].simultaneous.brackets.othello = migrateLegacy2PlayerBracket(
+                old.classes[cls].simultaneous && old.classes[cls].simultaneous.brackets
+                  ? old.classes[cls].simultaneous.brackets.othello
+                  : null
+              );
+              migrated.classes[cls].single.brackets.othello = migrateLegacy2PlayerBracket(
+                old.classes[cls].single && old.classes[cls].single.brackets
+                  ? old.classes[cls].single.brackets.othello
+                  : null
+              );
+            });
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
+            return migrated;
+          }
+        }
+        return createInitialState();
       } catch (e) {
         return createInitialState();
       }
     }
+
+    let state = loadState();
+    let tempAssignment = {};
+    let audioCtx = null;
+    let isShuffling = { gemblo: false, othello: false };
 
     function saveState() {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
@@ -1759,7 +1827,7 @@
     function hasProgress(bracket) {
       if (!bracket || !bracket.rounds) return false;
       return bracket.rounds.some((round) =>
-        round.some((m) => !m.isByeMatch && m.winnerSide !== null)
+        round.some((m) => !m.isByeMatch && m.winnerIndex !== null)
       );
     }
 
@@ -1767,8 +1835,8 @@
       if (!bracket || !bracket.rounds || bracket.rounds.length === 0) return null;
       const finalRound = bracket.rounds[bracket.rounds.length - 1];
       const finalMatch = finalRound[0];
-      if (!finalMatch || !finalMatch.winnerSide) return null;
-      return finalMatch[finalMatch.winnerSide];
+      if (!finalMatch || finalMatch.winnerIndex === null) return null;
+      return finalMatch.players[finalMatch.winnerIndex] || null;
     }
 
     function shuffleArray(arr) {
@@ -1780,127 +1848,191 @@
       return copy;
     }
 
-    function getRoundLabel(roundIdx, totalRounds) {
+    function getRoundLabel(roundIdx, totalRounds, groupSize) {
       const rem = totalRounds - roundIdx;
+      if (groupSize === 4) {
+        if (rem === 1) return "결승전";
+        if (rem === 2) return "예선 (4인 조별)";
+        return `${roundIdx + 1}라운드`;
+      }
       if (rem === 1) return "결승전";
       if (rem === 2) return "준결승";
       return `${Math.pow(2, rem)}강`;
     }
 
-    /* ================= 공정한 부전승 분산 대진표 생성 ================= */
-    function createBracket(players) {
+    /* ================= 2인용(오델로) & 4인용(젬블로) 통합 대진표 생성 ================= */
+    function createBracket(players, groupSize = 2) {
       if (!players || players.length < 2) return null;
       const shuffled = shuffleArray(players);
       const n = shuffled.length;
-      const size = Math.pow(2, Math.ceil(Math.log2(n)));
-      const totalRounds = Math.log2(size);
-      const firstRoundMatches = size / 2;
-      const byeCount = size - n;
 
-      const byeMatchIndices = new Set();
-      for (let i = 0; i < byeCount; i++) {
-        byeMatchIndices.add(Math.floor((i * firstRoundMatches) / byeCount));
+      // groupSize 거듭제곱으로 라운드 수 결정 (4인용: 2~4명=1R, 5~16명=2R, 17~64명=3R)
+      let totalRounds = 1;
+      let size = groupSize;
+      while (size < n) {
+        totalRounds++;
+        size *= groupSize;
+      }
+
+      const firstRoundMatches = size / groupSize;
+      let tableSizes = [];
+
+      if (firstRoundMatches === 1) {
+        // 1라운드 결승 직행 (예: 젬블로 2~4명, 오델로 2명)
+        tableSizes = [n];
+      } else if (groupSize === 2) {
+        // 2인용(오델로): 부전승을 1라운드 전체에 균등 분산 배치
+        const byeCount = size - n;
+        const byeSet = new Set();
+        for (let i = 0; i < byeCount; i++) {
+          byeSet.add(Math.floor((i * firstRoundMatches) / byeCount));
+        }
+        for (let m = 0; m < firstRoundMatches; m++) {
+          tableSizes.push(byeSet.has(m) ? 1 : 2);
+        }
+      } else {
+        // 4인용(젬블로): 4인 조를 우선 편성하고, 짝이 맞지 않는 조는 2~3인전 또는 부전승(1명) 배치
+        const rawCounts = Array(firstRoundMatches).fill(1);
+        let remaining = n - firstRoundMatches;
+        for (let i = 0; i < firstRoundMatches && remaining > 0; i++) {
+          const add = Math.min(groupSize - 1, remaining);
+          rawCounts[i] += add;
+          remaining -= add;
+        }
+
+        const activeCounts = rawCounts.filter((c) => c > 1);
+        const byeCount = rawCounts.length - activeCounts.length;
+
+        if (byeCount === 0) {
+          tableSizes = activeCounts;
+        } else if (firstRoundMatches === 4) {
+          // 4개 조일 때는 4인 조가 상단부터 깔끔하게 배치되고 부전승 조가 자연스럽게 분포
+          // 예: 13명 -> [4,4,4,1], 10명 -> [4,1,4,1], 7명 -> [4,1,1,1]
+          if (byeCount === 2) {
+            tableSizes = [activeCounts[0], 1, activeCounts[1], 1];
+          } else {
+            tableSizes = [...activeCounts, ...Array(byeCount).fill(1)];
+          }
+        } else {
+          // 16개 조 이상(17명+): 부전승을 전체 브래킷에 고르게 분산
+          const byeSet = new Set();
+          for (let i = 0; i < byeCount; i++) {
+            byeSet.add(firstRoundMatches - 1 - Math.floor((i * firstRoundMatches) / byeCount));
+          }
+          let aIdx = 0;
+          for (let m = 0; m < firstRoundMatches; m++) {
+            tableSizes.push(byeSet.has(m) ? 1 : activeCounts[aIdx++]);
+          }
+        }
       }
 
       const rounds = [];
       let pIdx = 0;
 
+      // 1라운드 생성
       const r0 = [];
       for (let m = 0; m < firstRoundMatches; m++) {
-        if (byeMatchIndices.has(m)) {
-          const p1 = shuffled[pIdx++];
-          const byePlayer = { id: `BYE_${m}`, num: null, name: "부전승", isBye: true };
+        const cnt = tableSizes[m];
+        if (cnt === 1) {
+          const p = shuffled[pIdx++];
+          const byeObj = { id: `BYE_${m}`, num: null, name: "부전승", isBye: true };
           r0.push({
             round: 0,
             index: m,
-            p1,
-            p2: byePlayer,
-            winnerSide: "p1",
+            players: [p, byeObj],
+            winnerIndex: 0,
             isByeMatch: true
           });
         } else {
-          const p1 = shuffled[pIdx++];
-          const p2 = shuffled[pIdx++];
+          const groupPlayers = [];
+          for (let k = 0; k < cnt; k++) {
+            groupPlayers.push(shuffled[pIdx++]);
+          }
           r0.push({
             round: 0,
             index: m,
-            p1,
-            p2,
-            winnerSide: null,
+            players: groupPlayers,
+            winnerIndex: null,
             isByeMatch: false
           });
         }
       }
       rounds.push(r0);
 
+      // 2라운드 ~ 결승 빈 슬롯 생성
       for (let r = 1; r < totalRounds; r++) {
-        const count = size / Math.pow(2, r + 1);
+        const count = size / Math.pow(groupSize, r + 1);
         const col = [];
         for (let m = 0; m < count; m++) {
           col.push({
             round: r,
             index: m,
-            p1: null,
-            p2: null,
-            winnerSide: null,
+            players: Array(groupSize).fill(null),
+            winnerIndex: null,
             isByeMatch: false
           });
         }
         rounds.push(col);
       }
 
+      // 1라운드 부전승 자동 진출 반영
       if (totalRounds > 1) {
         r0.forEach((match, m) => {
-          if (match.isByeMatch && match.winnerSide) {
-            const nextM = Math.floor(m / 2);
-            const slot = m % 2 === 0 ? "p1" : "p2";
-            rounds[1][nextM][slot] = match[match.winnerSide];
+          if (match.isByeMatch && match.winnerIndex !== null) {
+            const nextM = Math.floor(m / groupSize);
+            const nextSlot = m % groupSize;
+            rounds[1][nextM].players[nextSlot] = match.players[match.winnerIndex];
           }
         });
       }
 
-      return { size, totalRounds, rounds };
+      return { groupSize, size, totalRounds, rounds };
     }
 
-    function clearDownstream(rounds, r, m) {
+    function clearDownstream(bracket, r, m) {
+      const { rounds, groupSize } = bracket;
       if (r + 1 >= rounds.length) return;
-      const nextM = Math.floor(m / 2);
-      const slot = m % 2 === 0 ? "p1" : "p2";
+      const nextM = Math.floor(m / groupSize);
+      const nextSlot = m % groupSize;
       const nextMatch = rounds[r + 1][nextM];
-      nextMatch[slot] = null;
-      if (nextMatch.winnerSide) {
-        nextMatch.winnerSide = null;
-        clearDownstream(rounds, r + 1, nextM);
+      nextMatch.players[nextSlot] = null;
+      if (nextMatch.winnerIndex !== null) {
+        nextMatch.winnerIndex = null;
+        clearDownstream(bracket, r + 1, nextM);
       }
     }
 
-    function onSelectWinner(game, r, m, side) {
+    function onSelectWinner(game, r, m, slotIdx) {
       const bracket = getActiveBrackets()[game];
       if (!bracket) return;
       const match = bracket.rounds[r][m];
       if (match.isByeMatch) return;
-      if (!match.p1 || !match.p2) return;
+      if (!match.players.every((p) => p !== null)) return;
+      const targetPlayer = match.players[slotIdx];
+      if (!targetPlayer || targetPlayer.isBye) return;
 
-      if (match.winnerSide === side) {
-        match.winnerSide = null;
-        clearDownstream(bracket.rounds, r, m);
+      // 이미 선택된 승자를 다시 클릭하면 취소(Undo)
+      if (match.winnerIndex === slotIdx) {
+        match.winnerIndex = null;
+        clearDownstream(bracket, r, m);
         playUndo();
         saveState();
         renderAll();
         return;
       }
 
-      if (match.winnerSide && match.winnerSide !== side) {
-        clearDownstream(bracket.rounds, r, m);
+      // 다른 승자로 변경 시 하위 라운드 정리
+      if (match.winnerIndex !== null && match.winnerIndex !== slotIdx) {
+        clearDownstream(bracket, r, m);
       }
 
-      match.winnerSide = side;
-      const winner = match[side];
+      match.winnerIndex = slotIdx;
+      const winner = match.players[slotIdx];
 
       if (r + 1 < bracket.rounds.length) {
-        const nextM = Math.floor(m / 2);
-        const slot = m % 2 === 0 ? "p1" : "p2";
-        bracket.rounds[r + 1][nextM][slot] = winner;
+        const nextM = Math.floor(m / bracket.groupSize);
+        const nextSlot = m % bracket.groupSize;
+        bracket.rounds[r + 1][nextM].players[nextSlot] = winner;
         playClickWin();
       } else {
         playFanfare();
@@ -1917,7 +2049,7 @@
       const players = getEligiblePlayers(game);
       if (players.length < 2) {
         if (state.mode === "simultaneous") {
-          alert(`${game === "gemblo" ? "젬블로" : "오델로"} 팀에 최소 2명 이상 배정되어 있어야 추첨할 수 있습니다.\n먼저 [종목 배정]에서 학생을 배정해 주세요.`);
+          alert(`${GAME_CONFIG[game].name} 팀에 최소 2명 이상 배정되어 있어야 추첨할 수 있습니다.\n먼저 [종목 배정]에서 학생을 배정해 주세요.`);
           openAssignModal();
         } else {
           alert("최소 2명 이상의 학생이 필요합니다.");
@@ -1931,8 +2063,9 @@
         if (!ok) return;
       }
 
+      const groupSize = GAME_CONFIG[game].groupSize;
       runShuffleAnimation(game, players, () => {
-        getActiveBrackets()[game] = createBracket(players);
+        getActiveBrackets()[game] = createBracket(players, groupSize);
         saveState();
         renderAll();
         playClickWin();
@@ -1955,14 +2088,14 @@
 
       if (gPlayers.length >= 2) {
         runShuffleAnimation("gemblo", gPlayers, () => {
-          getActiveBrackets().gemblo = createBracket(gPlayers);
+          getActiveBrackets().gemblo = createBracket(gPlayers, 4);
           saveState();
           renderAll();
         });
       }
       if (oPlayers.length >= 2) {
         runShuffleAnimation("othello", oPlayers, () => {
-          getActiveBrackets().othello = createBracket(oPlayers);
+          getActiveBrackets().othello = createBracket(oPlayers, 2);
           saveState();
           renderAll();
           playClickWin();
@@ -1973,6 +2106,7 @@
     function runShuffleAnimation(game, players, onComplete) {
       isShuffling[game] = true;
       const container = document.getElementById(`scroll-${game}`);
+      const groupSize = GAME_CONFIG[game].groupSize;
       let ticks = 0;
       const maxTicks = 12;
 
@@ -1983,8 +2117,8 @@
         container.innerHTML = `
           <div class="empty-state">
             <div class="empty-icon">${ICONS.shuffle("icon icon-lg")}</div>
-            <h3>대진표 제비뽑기 진행 중</h3>
-            <p>공정한 무작위 추첨으로 대진을 구성하고 있습니다.</p>
+            <h3>${groupSize}인 기준 제비뽑기 진행 중</h3>
+            <p>공정한 무작위 추첨으로 대진과 부전승을 배정하고 있습니다.</p>
             <div class="roster-chips">
               ${preview.map((p) => `<span class="roster-chip shuffling"><span>${p.num}</span>${p.name}</span>`).join("")}
             </div>
@@ -2048,8 +2182,8 @@
       } else {
         subLeft.innerHTML = `
           <span class="status-pill">단일 게임 모드 · 학급 전체 ${cData.roster.length}명 독립 진행</span>
-          <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">${ICONS.shuffle("icon icon-sm")} 젬블로 전체 추첨</button>
-          <button class="btn btn-othello" onclick="drawSingleGame('othello')">${ICONS.shuffle("icon icon-sm")} 오델로 전체 추첨</button>
+          <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">${ICONS.shuffle("icon icon-sm")} 젬블로(4인) 추첨</button>
+          <button class="btn btn-othello" onclick="drawSingleGame('othello')">${ICONS.shuffle("icon icon-sm")} 오델로(2인) 추첨</button>
         `;
       }
     }
@@ -2070,7 +2204,7 @@
       const metaEl = document.getElementById(`meta-${game}`);
       const eligible = getEligiblePlayers(game);
       const bracket = getActiveBrackets()[game];
-      const gameName = game === "gemblo" ? "젬블로" : "오델로";
+      const cfg = GAME_CONFIG[game];
       const gameIcon = game === "gemblo" ? ICONS.gemblo("icon icon-lg") : ICONS.othello("icon icon-lg");
 
       metaEl.textContent = `${eligible.length}명`;
@@ -2080,22 +2214,26 @@
           container.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">${gameIcon}</div>
-              <h3>${gameName} 참가자를 배정해 주세요</h3>
+              <h3>${cfg.name} 참가자를 배정해 주세요</h3>
               <p>동시 진행 모드에서는 한 학생이 두 게임에 중복 출전하지 않도록<br/>먼저 종목별로 참가 학생을 나누어 배정합니다.</p>
               <button class="btn btn-primary" onclick="openAssignModal()">${ICONS.sliders("icon icon-sm")} 종목 배정 열기</button>
             </div>
           `;
         } else {
+          const descText =
+            cfg.groupSize === 4
+              ? "4인용 기준으로 조를 편성하며, 인원이 딱 맞지 않으면 2~3인전 또는 부전승으로 자동 배치됩니다."
+              : "2인용(1:1) 기준으로 추첨하며, 인원이 맞지 않으면 부전승이 균등하게 분산 배치됩니다.";
           container.innerHTML = `
             <div class="empty-state">
               <div class="empty-icon">${gameIcon}</div>
-              <h3>${gameName} 출전 명단 (${eligible.length}명)</h3>
-              <p>제비뽑기를 시작하면 부전승이 균등하게 분산된 대진표가 자동 생성됩니다.</p>
+              <h3>${cfg.name} 출전 명단 (${eligible.length}명 · ${cfg.groupSize}인 기준)</h3>
+              <p>${descText}</p>
               <div class="roster-chips">
                 ${eligible.map((p) => `<span class="roster-chip"><span>${p.num}</span>${p.name}</span>`).join("")}
               </div>
               <button class="btn ${game === "gemblo" ? "btn-gemblo" : "btn-othello"}" onclick="drawSingleGame('${game}')">
-                ${ICONS.shuffle("icon icon-sm")} 제비뽑기 시작
+                ${ICONS.shuffle("icon icon-sm")} ${cfg.groupSize}인 제비뽑기 시작
               </button>
             </div>
           `;
@@ -2105,65 +2243,89 @@
 
       const champion = getChampion(bracket);
       const champId = champion ? champion.id : null;
+      const isFourPlayer = bracket.groupSize === 4;
 
       let colsHtml = "";
       bracket.rounds.forEach((roundMatches, rIdx) => {
-        const label = getRoundLabel(rIdx, bracket.totalRounds);
+        const label = getRoundLabel(rIdx, bracket.totalRounds, bracket.groupSize);
         const matchesHtml = roundMatches
           .map((m, mIdx) => {
-            const winSide = m.winnerSide;
-            const winObj = winSide ? m[winSide] : null;
+            const hasWinner = m.winnerIndex !== null;
+            const winObj = hasWinner ? m.players[m.winnerIndex] : null;
             const isChampMatch = champId && winObj && winObj.id === champId;
+            const allReady = m.players.every((p) => p !== null);
 
-            const renderSlot = (side) => {
-              const p = m[side];
-              if (!p) {
-                return `
-                  <div class="player-slot disabled" data-side="${side}">
-                    <div class="player-left"><span class="player-name">대기 중</span></div>
-                  </div>
-                `;
-              }
-              if (p.isBye) {
-                return `
-                  <div class="player-slot bye" data-side="${side}">
-                    <div class="player-left"><span class="player-name">부전승</span></div>
-                  </div>
-                `;
-              }
-              const isWinner = winSide === side;
-              const isLoser = winSide && winSide !== side;
-              const isChampPath = isWinner && champId && p.id === champId;
-              const classes = [
-                "player-slot",
-                isWinner ? "winner" : "",
-                isLoser ? "loser" : "",
-                isChampPath ? "champ-path" : "",
-                m.isByeMatch ? "disabled" : ""
-              ]
-                .filter(Boolean)
-                .join(" ");
-
-              const badge = isChampPath
-                ? ICONS.crown("icon icon-sm")
-                : isWinner
-                ? ICONS.check("icon icon-sm")
-                : "";
-              return `
-                <div class="${classes}" data-side="${side}" onclick="onSelectWinner('${game}', ${rIdx}, ${mIdx}, '${side}')">
-                  <div class="player-left">
-                    <span class="num-tag">${p.num}</span>
-                    <span class="player-name">${p.name}</span>
-                  </div>
-                  <span class="slot-badge">${badge}</span>
+            // 4인용(젬블로) 카드에는 조 번호 및 인원수/부전승 배지 표시
+            let headHtml = "";
+            if (isFourPlayer) {
+              const isFinalRound = rIdx === bracket.totalRounds - 1;
+              const titleText = isFinalRound ? "결승 테이블" : `${mIdx + 1}조`;
+              const tagText = m.isByeMatch
+                ? "부전승"
+                : `${m.players.length}인전`;
+              headHtml = `
+                <div class="match-head">
+                  <span>${titleText}</span>
+                  <span class="match-head-tag ${m.isByeMatch ? "bye-tag" : ""}">${tagText}</span>
                 </div>
               `;
-            };
+            }
+
+            const slotsHtml = m.players
+              .map((p, sIdx) => {
+                if (!p) {
+                  const waitLabel = isFourPlayer ? `${sIdx + 1}조 승자 대기` : "대기 중";
+                  return `
+                    <div class="player-slot disabled" data-slot="${sIdx}">
+                      <div class="player-left"><span class="player-name">${waitLabel}</span></div>
+                    </div>
+                  `;
+                }
+                if (p.isBye) {
+                  return `
+                    <div class="player-slot bye" data-slot="${sIdx}">
+                      <div class="player-left"><span class="player-name">부전승 (자동 진출)</span></div>
+                    </div>
+                  `;
+                }
+
+                const isWinner = hasWinner && m.winnerIndex === sIdx;
+                const isLoser = hasWinner && m.winnerIndex !== sIdx;
+                const isChampPath = isWinner && champId && p.id === champId;
+                const canClick = !m.isByeMatch && allReady;
+
+                const classes = [
+                  "player-slot",
+                  isWinner ? "winner" : "",
+                  isLoser ? "loser" : "",
+                  isChampPath ? "champ-path" : "",
+                  !canClick ? "disabled" : ""
+                ]
+                  .filter(Boolean)
+                  .join(" ");
+
+                const badge = isChampPath
+                  ? ICONS.crown("icon icon-sm")
+                  : isWinner
+                  ? ICONS.check("icon icon-sm")
+                  : "";
+
+                return `
+                  <div class="${classes}" data-slot="${sIdx}" onclick="onSelectWinner('${game}', ${rIdx}, ${mIdx}, ${sIdx})">
+                    <div class="player-left">
+                      <span class="num-tag">${p.num}</span>
+                      <span class="player-name">${p.name}</span>
+                    </div>
+                    <span class="slot-badge">${badge}</span>
+                  </div>
+                `;
+              })
+              .join("");
 
             return `
               <div class="match-card ${isChampMatch ? "champ-match" : ""}" data-round="${rIdx}" data-match="${mIdx}">
-                ${renderSlot("p1")}
-                ${renderSlot("p2")}
+                ${headHtml}
+                ${slotsHtml}
               </div>
             `;
           })
@@ -2183,7 +2345,7 @@
             <div class="champion-icon-wrap">${ICONS.trophy("icon icon-lg")}</div>
             <div class="champion-label">CHAMPION</div>
             <div class="champion-name">${champion ? `${champion.num} ${champion.name}` : "우승자 대기"}</div>
-            <div class="champion-sub">${champion ? "1만원 상품권 확정" : "승자를 클릭해 진행"}</div>
+            <div class="champion-sub">${champion ? "1만원 상품권 확정" : "각 조 승자를 클릭"}</div>
           </div>
         </div>
       `;
@@ -2196,14 +2358,15 @@
       `;
     }
 
-    /* ================= 건축적 라운드 엘보우 SVG 커넥터 ================= */
-    function makeRoundedElbow(p1, p2) {
-      const midX = (p1.x + p2.x) / 2;
+    /* ================= 건축적 라운드 엘보우 SVG 커넥터 (2인 & 4인 공용) ================= */
+    function makeRoundedElbow(p1, p2, midOffset = 0) {
+      const midX = (p1.x + p2.x) / 2 + midOffset;
       const dy = p2.y - p1.y;
       if (Math.abs(dy) < 1) {
         return `M ${p1.x} ${p1.y} L ${p2.x} ${p2.y}`;
       }
-      const r = Math.min(8, Math.abs(dy) / 2, Math.abs(p2.x - p1.x) / 4);
+      const maxR = Math.min(Math.abs(midX - p1.x) / 2, Math.abs(p2.x - midX) / 2);
+      const r = Math.max(0, Math.min(8, Math.abs(dy) / 2, maxR));
       const dirY = dy > 0 ? 1 : -1;
       return [
         `M ${p1.x} ${p1.y}`,
@@ -2230,6 +2393,7 @@
       const baseColor = "#cbd5e1";
       const champion = getChampion(bracket);
       const champId = champion ? champion.id : null;
+      const g = bracket.groupSize;
 
       const paths = [];
 
@@ -2244,21 +2408,29 @@
       for (let r = 0; r < bracket.rounds.length - 1; r++) {
         bracket.rounds[r].forEach((match, m) => {
           const cardEl = canvas.querySelector(`.match-card[data-round="${r}"][data-match="${m}"]`);
-          const nextM = Math.floor(m / 2);
-          const targetSlotSide = m % 2 === 0 ? "p1" : "p2";
+          const nextM = Math.floor(m / g);
+          const nextSlot = m % g;
           const nextCardEl = canvas.querySelector(`.match-card[data-round="${r + 1}"][data-match="${nextM}"]`);
           if (!cardEl || !nextCardEl) return;
 
-          const targetSlotEl = nextCardEl.querySelector(`.player-slot[data-side="${targetSlotSide}"]`);
-          const startEl = match.winnerSide
-            ? cardEl.querySelector(`.player-slot[data-side="${match.winnerSide}"]`)
+          const targetSlotEl = nextCardEl.querySelector(`.player-slot[data-slot="${nextSlot}"]`);
+          const hasWinner = match.winnerIndex !== null;
+          const startEl = hasWinner
+            ? cardEl.querySelector(`.player-slot[data-slot="${match.winnerIndex}"]`)
             : cardEl;
+          if (!startEl || !targetSlotEl) return;
 
           const pStart = relPoint(startEl, "right");
           const pEnd = relPoint(targetSlotEl, "left");
-          const d = makeRoundedElbow(pStart, pEnd);
 
-          const winner = match.winnerSide ? match[match.winnerSide] : null;
+          // 4갈래 연결 시 바깥쪽 선(0, 3)과 안쪽 선(1, 2)의 꺾이는 지점을 살짝 분리해 겹침 방지
+          let midOffset = 0;
+          if (g === 4) {
+            midOffset = nextSlot === 0 || nextSlot === 3 ? -6 : 6;
+          }
+          const d = makeRoundedElbow(pStart, pEnd, midOffset);
+
+          const winner = hasWinner ? match.players[match.winnerIndex] : null;
           const isChampPath = champId && winner && winner.id === champId;
 
           if (isChampPath) {
@@ -2280,17 +2452,19 @@
         });
       }
 
+      // 결승 -> 최종 우승자 박스 연결선
       const finalRoundIdx = bracket.rounds.length - 1;
       const finalMatch = bracket.rounds[finalRoundIdx][0];
       const finalCardEl = canvas.querySelector(`.match-card[data-round="${finalRoundIdx}"][data-match="0"]`);
       const champBoxEl = document.getElementById(`champ-box-${game}`);
       if (finalCardEl && champBoxEl) {
-        const startEl = finalMatch.winnerSide
-          ? finalCardEl.querySelector(`.player-slot[data-side="${finalMatch.winnerSide}"]`)
+        const hasWinner = finalMatch.winnerIndex !== null;
+        const startEl = hasWinner
+          ? finalCardEl.querySelector(`.player-slot[data-slot="${finalMatch.winnerIndex}"]`)
           : finalCardEl;
         const pStart = relPoint(startEl, "right");
         const pEnd = relPoint(champBoxEl, "left");
-        const d = makeRoundedElbow(pStart, pEnd);
+        const d = makeRoundedElbow(pStart, pEnd, 0);
         if (champion) {
           paths.push({
             priority: 3,
@@ -2611,8 +2785,8 @@
     }
 
     function showCelebrateModal(game, winner) {
-      const gameLabel = game === "gemblo" ? "젬블로 (GEMBLO)" : "오델로 (OTHELLO)";
-      document.getElementById("celebrate-game-badge").textContent = `${state.currentClass} · ${gameLabel}`;
+      const cfg = GAME_CONFIG[game];
+      document.getElementById("celebrate-game-badge").textContent = `${state.currentClass} · ${cfg.name} (${cfg.en})`;
       document.getElementById("celebrate-name").textContent = `${winner.num}번 ${winner.name}`;
       openModal("modal-celebrate");
     }
