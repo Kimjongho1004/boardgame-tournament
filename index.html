@@ -35,6 +35,7 @@
       --danger-border: #fecaca;
       --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.04);
       --shadow-sm: 0 2px 6px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 20px rgba(15, 23, 42, 0.1), 0 2px 6px rgba(15, 23, 42, 0.05);
       --shadow-modal: 0 24px 60px rgba(15, 23, 42, 0.18), 0 8px 20px rgba(15, 23, 42, 0.08);
     }
 
@@ -57,6 +58,7 @@
     .icon-xl { width: 32px; height: 32px; }
 
     .app-shell { display: flex; flex-direction: column; height: 100vh; width: 100vw; overflow: hidden; }
+    body.compact-chrome .top-bar { display: none; }
 
     /* 상단 헤더 */
     .top-bar {
@@ -141,7 +143,7 @@
     /* 서브 바 */
     .sub-bar {
       display: flex; align-items: center; justify-content: space-between; gap: 8px;
-      padding: 6px 18px; background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(8px);
+      padding: 6px 18px; background: rgba(255, 255, 255, 0.86); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border-hairline); flex-shrink: 0; flex-wrap: wrap;
     }
     .sub-left, .sub-right { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
@@ -151,6 +153,8 @@
       background: var(--bg-surface); color: var(--ink-secondary); border: 1px solid var(--border-hairline);
     }
     .status-pill.ok { color: var(--gemblo-dark); border-color: var(--gemblo-border); background: var(--gemblo-soft); }
+    .status-pill.class-tag { display: none; background: var(--ink-primary); color: #fff; border-color: var(--ink-primary); font-weight: 700; }
+    body.compact-chrome .status-pill.class-tag { display: inline-flex; }
     .status-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--gemblo); }
     .view-toggle {
       display: flex; background: var(--bg-muted); border-radius: 8px;
@@ -221,24 +225,57 @@
     }
     .edit-banner.show { display: flex; }
 
-    /* 브래킷 영역 (자동 한 화면 맞춤 + 잘림 방지) */
+    /* 브래킷 영역: 안전한 중앙 정렬 + 확대 시 잘림 없이 스크롤/드래그 */
     .bracket-scroll {
-      flex: 1; min-height: 0; padding: 12px; position: relative;
-      display: flex; flex-direction: column; overflow: auto;
+      flex: 1; min-height: 0; padding: 14px 16px 56px; position: relative;
+      display: flex; overflow: auto;
       background-color: #fafbfd;
       background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
       background-size: 18px 18px;
     }
-    .bracket-scroll.has-bracket {
-      overflow: hidden; align-items: center; justify-content: center;
+    .bracket-scroll.can-pan { cursor: grab; }
+    .bracket-scroll.panning { cursor: grabbing; }
+
+    .bracket-fit-box {
+      margin: auto; position: relative; flex-shrink: 0; overflow: visible;
     }
-    .bracket-fit-box { position: relative; flex-shrink: 0; overflow: visible; }
     .bracket-canvas {
       position: relative; display: flex; align-items: stretch; gap: 30px;
       width: max-content; height: auto; padding: 4px 6px;
       transform-origin: top left; will-change: transform;
     }
     .bracket-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; overflow: visible; }
+
+    /* 하단 플로팅 라운드 집중 & 확대/축소 툴바 */
+    .bracket-dock {
+      position: absolute; bottom: 10px; right: 12px; z-index: 20;
+      display: none; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: flex-end;
+      background: rgba(255, 255, 255, 0.94); backdrop-filter: blur(8px);
+      border: 1px solid var(--border-strong); border-radius: 11px;
+      padding: 4px 6px; box-shadow: var(--shadow-md);
+      max-width: calc(100% - 24px);
+    }
+    .bracket-dock.show { display: flex; }
+    .dock-group { display: inline-flex; align-items: center; gap: 2px; }
+    .dock-divider { width: 1px; height: 16px; background: var(--border-hairline); margin: 0 2px; }
+    .dock-label { font-size: 0.69rem; font-weight: 700; color: var(--ink-muted); padding: 0 4px; }
+    .dock-btn {
+      border: none; background: transparent; color: var(--ink-secondary);
+      font-family: inherit; font-size: 0.73rem; font-weight: 700;
+      padding: 4px 7px; border-radius: 6px; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 3px;
+      transition: all 0.13s ease; min-width: 26px;
+    }
+    .dock-btn:hover { background: var(--bg-muted); color: var(--ink-primary); }
+    .dock-btn.active { background: var(--ink-primary); color: #fff; }
+    .gemblo .dock-btn.active-round { background: var(--gemblo); color: #fff; }
+    .othello .dock-btn.active-round { background: var(--othello); color: #fff; }
+    .dock-zoom-val {
+      font-size: 0.72rem; font-weight: 800; color: var(--ink-primary);
+      min-width: 42px; text-align: center; padding: 3px 5px; border-radius: 6px;
+      cursor: pointer; border: none; background: var(--bg-muted); font-family: inherit;
+    }
+    .dock-zoom-val:hover { background: #e2e8f0; }
 
     .round-col { display: flex; flex-direction: column; z-index: 2; min-width: 148px; }
     .round-label {
@@ -280,7 +317,7 @@
     .player-slot.disabled { cursor: default; color: var(--ink-muted); font-weight: 500; }
     .player-slot.bye { cursor: default; color: var(--ink-muted); font-size: 0.75rem; font-weight: 500; background: #f8fafc; }
 
-    /* 대진 수정(자리 교환) 모드 스타일 */
+    /* 대진 수정(자리 교환) 모드 */
     .editing-bracket .round-col:not([data-round-col="0"]) .match-card { opacity: 0.52; }
     .editing-bracket .player-slot.swappable { cursor: pointer !important; }
     .editing-bracket .player-slot.swappable:hover {
@@ -521,6 +558,7 @@
           <button class="view-btn" id="view-gemblo" onclick="setView('gemblo')">젬블로 확대</button>
           <button class="view-btn" id="view-othello" onclick="setView('othello')">오델로 확대</button>
         </div>
+        <button class="btn" id="btn-compact-chrome" onclick="toggleCompactChrome()"></button>
         <button class="btn btn-danger" id="btn-reset-brackets" onclick="resetCurrentBrackets()"></button>
       </div>
     </section>
@@ -555,6 +593,7 @@
           <button class="btn btn-sm btn-accent" onclick="toggleEditBracket('gemblo')">수정 완료</button>
         </div>
         <div class="bracket-scroll" id="scroll-gemblo"></div>
+        <div class="bracket-dock" id="dock-gemblo"></div>
       </section>
 
       <!-- 우측: 오델로 -->
@@ -580,6 +619,7 @@
           <button class="btn btn-sm btn-accent" onclick="toggleEditBracket('othello')">수정 완료</button>
         </div>
         <div class="bracket-scroll" id="scroll-othello"></div>
+        <div class="bracket-dock" id="dock-othello"></div>
       </section>
     </main>
   </div>
@@ -727,6 +767,9 @@
       scale: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m16 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="m2 16 3-8 3 8c-.87.65-1.92 1-3 1s-2.13-.35-3-1Z"/><path d="M7 21h10"/><path d="M12 3v18"/><path d="M3 7h2c2 0 5-1 7-2 2 1 5 2 7 2h2"/></svg>`,
       copy: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>`,
       plus: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14"/><path d="M5 12h14"/></svg>`,
+      minus: (c = "icon icon-sm") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14"/></svg>`,
+      maximize: (c = "icon icon-sm") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>`,
+      minimize: (c = "icon icon-sm") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 14h6v6"/><path d="M20 10h-6V4"/><path d="M14 10l7-7"/><path d="M3 21l7-7"/></svg>`,
       close: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`,
       gemblo: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/></svg>`,
       othello: (c = "icon") => `<svg class="${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18Z" fill="currentColor" stroke="none"/></svg>`,
@@ -880,12 +923,27 @@
     let isShuffling = { gemblo: false, othello: false };
     let editMode = { gemblo: false, othello: false };
     let swapSource = { gemblo: null, othello: null };
+    let startRound = { gemblo: 0, othello: 0 };
+    let zoomState = {
+      gemblo: { mode: "fit", scale: 1 },
+      othello: { mode: "fit", scale: 1 }
+    };
+    let compactChrome = false;
+    let panDragged = false;
 
     function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
 
     function clearEditState(game = null) {
       const targets = game ? [game] : ["gemblo", "othello"];
       targets.forEach((g) => { editMode[g] = false; swapSource[g] = null; });
+    }
+
+    function resetViewHelpers(game = null) {
+      const targets = game ? [game] : ["gemblo", "othello"];
+      targets.forEach((g) => {
+        startRound[g] = 0;
+        zoomState[g] = { mode: "fit", scale: 1 };
+      });
     }
 
     /* ================= Web Audio 효과음 ================= */
@@ -1045,7 +1103,15 @@
       return rem === 1 ? "결승전" : rem === 2 ? "준결승" : `${Math.pow(2, rem)}강`;
     }
 
-    /* ================= 대진표 생성 & 승자 선택 & 대진 수정(자리 교환) ================= */
+    function getShortRoundChip(roundIdx, totalRounds, groupSize) {
+      if (roundIdx === 0) return "전체";
+      const rem = totalRounds - roundIdx;
+      if (rem === 1) return "결승";
+      if (groupSize === 2) return `${Math.pow(2, rem)}강~`;
+      return `${roundIdx + 1}R~`;
+    }
+
+    /* ================= 대진표 생성 & 승자 선택 & 대진 수정 ================= */
     function createBracket(players, groupSize = 2) {
       if (!players || players.length < 2) return null;
       const shuffled = shuffleArray(players);
@@ -1099,15 +1165,17 @@
       if (!getActiveBrackets()[game]) return;
       editMode[game] = !editMode[game];
       swapSource[game] = null;
+      if (editMode[game]) {
+        startRound[game] = 0;
+        zoomState[game] = { mode: "fit", scale: 1 };
+      }
       renderAll();
     }
 
     function handleSlotClick(game, r, m, slotIdx) {
-      if (editMode[game]) {
-        handleSwapClick(game, r, m, slotIdx);
-      } else {
-        onSelectWinner(game, r, m, slotIdx);
-      }
+      if (panDragged) return;
+      if (editMode[game]) handleSwapClick(game, r, m, slotIdx);
+      else onSelectWinner(game, r, m, slotIdx);
     }
 
     function handleSwapClick(game, r, m, slotIdx) {
@@ -1124,8 +1192,6 @@
         renderAll();
         return;
       }
-
-      // 같은 학생 다시 클릭 시 선택 해제
       if (src.m === m && src.slotIdx === slotIdx) {
         swapSource[game] = null;
         renderAll();
@@ -1134,22 +1200,17 @@
 
       const matchA = bracket.rounds[0][src.m];
       const matchB = bracket.rounds[0][m];
-      const hasRecorded =
-        (!matchA.isByeMatch && matchA.winnerIndex !== null) ||
-        (!matchB.isByeMatch && matchB.winnerIndex !== null);
-
+      const hasRecorded = (!matchA.isByeMatch && matchA.winnerIndex !== null) || (!matchB.isByeMatch && matchB.winnerIndex !== null);
       if (hasRecorded && !confirm("이미 승패가 기록된 경기가 포함되어 있습니다.\n자리를 교환하면 해당 경기의 승패 기록이 초기화됩니다. 계속할까요?")) {
         swapSource[game] = null;
         renderAll();
         return;
       }
 
-      // 두 학생 자리 교환
       const temp = matchA.players[src.slotIdx];
       matchA.players[src.slotIdx] = matchB.players[slotIdx];
       matchB.players[slotIdx] = temp;
 
-      // 영향받는 두 경기의 부전승 자동 진출 또는 하위 승패 갱신
       const affected = src.m === m ? [matchA] : [matchA, matchB];
       affected.forEach((mt) => {
         if (mt.isByeMatch) {
@@ -1222,6 +1283,7 @@
         if (!confirm("이미 진행 중인 경기 기록이 있습니다.\n새로 제비뽑기하면 현재 대진표가 초기화됩니다. 계속할까요?")) return;
       }
       clearEditState(game);
+      resetViewHelpers(game);
       const groupSize = resolveGroupSize(game, players.length);
       runShuffleAnimation(game, players, groupSize, () => {
         getActiveBrackets()[game] = createBracket(players, groupSize);
@@ -1243,6 +1305,7 @@
           !confirm("진행 중인 경기 기록이 있습니다. 양쪽 대진표를 새로 추첨할까요?")) return;
 
       clearEditState();
+      resetViewHelpers();
       if (gPlayers.length >= 2) {
         const gSize = resolveGroupSize("gemblo", gPlayers.length);
         runShuffleAnimation("gemblo", gPlayers, gSize, () => {
@@ -1261,7 +1324,7 @@
     function runShuffleAnimation(game, players, groupSize, onComplete) {
       isShuffling[game] = true;
       const container = document.getElementById(`scroll-${game}`);
-      container.classList.remove("has-bracket");
+      document.getElementById(`dock-${game}`).classList.remove("show");
       let ticks = 0;
       const timer = setInterval(() => {
         ticks++;
@@ -1290,6 +1353,7 @@
       if (!confirm(`[${state.currentClass} · ${modeName}]의 ${GAME_CONFIG[game].name} 대진표만 초기화할까요?`)) return;
       getActiveBrackets()[game] = null;
       clearEditState(game);
+      resetViewHelpers(game);
       saveState();
       renderAll();
     }
@@ -1300,11 +1364,48 @@
       getActiveBrackets().gemblo = null;
       getActiveBrackets().othello = null;
       clearEditState();
+      resetViewHelpers();
       saveState();
       renderAll();
     }
 
-    /* ================= 화면 렌더링 & 자동 한 화면 맞춤 ================= */
+    /* ================= 라운드 집중 & 대진표 전용 확대/축소 ================= */
+    function setStartRound(game, rIdx) {
+      const bracket = getActiveBrackets()[game];
+      if (!bracket) return;
+      startRound[game] = Math.max(0, Math.min(rIdx, bracket.totalRounds - 1));
+      if (startRound[game] > 0) editMode[game] = false;
+      zoomState[game] = { mode: "fit", scale: 1 };
+      renderAll();
+    }
+
+    function changeZoom(game, delta) {
+      if (!getActiveBrackets()[game]) return;
+      const cur = zoomState[game].scale || 1;
+      const next = Math.max(0.35, Math.min(3.0, Math.round((cur + delta) * 100) / 100));
+      zoomState[game] = { mode: "manual", scale: next };
+      fitAndDrawBracket(game);
+      renderBracketDock(game);
+    }
+
+    function resetZoom(game) {
+      if (!getActiveBrackets()[game]) return;
+      zoomState[game] = { mode: "fit", scale: 1 };
+      fitAndDrawBracket(game);
+      renderBracketDock(game);
+    }
+
+    function toggleCompactChrome() {
+      compactChrome = !compactChrome;
+      document.body.classList.toggle("compact-chrome", compactChrome);
+      renderModeAndSubBar();
+      requestAnimationFrame(() => {
+        fitAndDrawBracket("gemblo");
+        fitAndDrawBracket("othello");
+      });
+    }
+
+    /* ================= 화면 렌더링 ================= */
     function renderAll() {
       renderClassTabs();
       renderPanelControls();
@@ -1316,6 +1417,8 @@
       requestAnimationFrame(() => {
         fitAndDrawBracket("gemblo");
         fitAndDrawBracket("othello");
+        renderBracketDock("gemblo");
+        renderBracketDock("othello");
       });
     }
 
@@ -1360,14 +1463,10 @@
 
         if (hasB && editMode[g]) {
           const src = swapSource[g];
-          if (src) {
-            const p = brackets[g].rounds[0][src.m]?.players[src.slotIdx];
-            msgEl.textContent = p
-              ? `[${p.num}번 ${p.name}] 선택됨 → 자리를 바꿀 다른 학생을 클릭하세요.`
-              : "1라운드에서 자리를 바꿀 두 학생을 차례로 클릭하세요.";
-          } else {
-            msgEl.textContent = "대진 수정 모드: 1라운드에서 자리를 바꿀 두 학생을 차례로 클릭하세요.";
-          }
+          const p = src ? brackets[g].rounds[0][src.m]?.players[src.slotIdx] : null;
+          msgEl.textContent = p
+            ? `[${p.num}번 ${p.name}] 선택됨 → 자리를 바꿀 다른 학생을 클릭하세요.`
+            : "대진 수정 모드: 1라운드에서 자리를 바꿀 두 학생을 차례로 클릭하세요.";
         }
       });
     }
@@ -1376,14 +1475,20 @@
       document.getElementById("btn-mode-sim").className = "mode-btn" + (state.mode === "simultaneous" ? " active-sim" : "");
       document.getElementById("btn-mode-single").className = "mode-btn" + (state.mode === "single" ? " active-single" : "");
       document.getElementById("btn-sound").innerHTML = state.soundOn ? `${ICONS.volumeOn("icon")} 소리 ON` : `${ICONS.volumeOff("icon")} 소리 OFF`;
+      document.getElementById("btn-compact-chrome").innerHTML = compactChrome
+        ? `${ICONS.minimize("icon icon-sm")} 메뉴 펼치기`
+        : `${ICONS.maximize("icon icon-sm")} 메뉴 접기`;
 
       const subLeft = document.getElementById("sub-left-controls");
       const cData = getClassData();
+      const classPill = `<span class="status-pill class-tag">${state.currentClass}</span>`;
+
       if (state.mode === "simultaneous") {
         const gCount = getEligiblePlayers("gemblo").length;
         const oCount = getEligiblePlayers("othello").length;
         const noneCount = cData.roster.length - gCount - oCount;
         subLeft.innerHTML = `
+          ${classPill}
           <button class="btn btn-primary" onclick="openAssignModal()">${ICONS.sliders("icon icon-sm")} 종목 배정</button>
           <button class="btn btn-accent" onclick="drawBothSimultaneous()">${ICONS.shuffle("icon icon-sm")} 양쪽 동시 추첨</button>
           <span class="status-pill ok"><span class="status-dot"></span> 1인 1종목 · 중복 0명</span>
@@ -1392,7 +1497,8 @@
         const gSize = resolveGroupSize("gemblo", cData.roster.length);
         const gLabel = state.gembloGroupMode === "auto" ? `자동→${gSize}인` : `${gSize}인`;
         subLeft.innerHTML = `
-          <span class="status-pill">단일 게임 모드 · 학급 전체 ${cData.roster.length}명 독립 진행</span>
+          ${classPill}
+          <span class="status-pill">단일 게임 · ${cData.roster.length}명</span>
           <button class="btn btn-gemblo" onclick="drawSingleGame('gemblo')">${ICONS.shuffle("icon icon-sm")} 젬블로(${gLabel}) 추첨</button>
           <button class="btn btn-othello" onclick="drawSingleGame('othello')">${ICONS.shuffle("icon icon-sm")} 오델로(2인) 추첨</button>`;
       }
@@ -1406,6 +1512,44 @@
       ["both", "gemblo", "othello"].forEach((v) => document.getElementById(`view-${v}`).classList.toggle("active", state.view === v));
     }
 
+    function renderBracketDock(game) {
+      const dock = document.getElementById(`dock-${game}`);
+      const bracket = getActiveBrackets()[game];
+      if (!bracket || isShuffling[game]) {
+        dock.classList.remove("show");
+        return;
+      }
+      dock.classList.add("show");
+
+      const sr = Math.min(startRound[game], Math.max(0, bracket.totalRounds - 1));
+      let roundBtnsHtml = "";
+      if (bracket.totalRounds > 1) {
+        const btns = [];
+        for (let r = 0; r < bracket.totalRounds; r++) {
+          const label = getShortRoundChip(r, bracket.totalRounds, bracket.groupSize);
+          const active = r === sr ? "active-round" : "";
+          btns.push(`<button class="dock-btn ${active}" onclick="setStartRound('${game}', ${r})" title="이 라운드부터 화면 가득 보기">${label}</button>`);
+        }
+        roundBtnsHtml = `
+          <div class="dock-group">
+            <span class="dock-label">보기</span>
+            ${btns.join("")}
+          </div>
+          <div class="dock-divider"></div>`;
+      }
+
+      const pct = Math.round((zoomState[game].scale || 1) * 100);
+      const isFit = zoomState[game].mode === "fit";
+      dock.innerHTML = `
+        ${roundBtnsHtml}
+        <div class="dock-group">
+          <button class="dock-btn" onclick="changeZoom('${game}', -0.2)" title="대진표 축소">${ICONS.minus()}</button>
+          <button class="dock-zoom-val" onclick="resetZoom('${game}')" title="클릭 시 한 화면 자동 맞춤">${pct}%</button>
+          <button class="dock-btn" onclick="changeZoom('${game}', 0.2)" title="대진표 확대">${ICONS.plus("icon icon-sm")}</button>
+          <button class="dock-btn ${isFit ? "active" : ""}" onclick="resetZoom('${game}')" title="한 화면에 꽉 차게 자동 맞춤">맞춤</button>
+        </div>`;
+    }
+
     function renderBracketPanel(game) {
       const container = document.getElementById(`scroll-${game}`);
       const eligible = getEligiblePlayers(game);
@@ -1417,7 +1561,7 @@
       document.getElementById(`meta-${game}`).textContent = `${eligible.length}명`;
 
       if (!bracket) {
-        container.classList.remove("has-bracket");
+        container.classList.remove("can-pan");
         if (state.mode === "simultaneous" && eligible.length < 2) {
           container.innerHTML = `
             <div class="empty-state">
@@ -1446,7 +1590,9 @@
         return;
       }
 
-      container.classList.add("has-bracket");
+      const sr = Math.min(startRound[game], Math.max(0, bracket.totalRounds - 1));
+      startRound[game] = sr;
+
       const champion = getChampion(bracket);
       const champId = champion ? champion.id : null;
       const isMulti = bracket.groupSize >= 3;
@@ -1454,7 +1600,8 @@
       const src = swapSource[game];
 
       let colsHtml = "";
-      bracket.rounds.forEach((roundMatches, rIdx) => {
+      for (let rIdx = sr; rIdx < bracket.rounds.length; rIdx++) {
+        const roundMatches = bracket.rounds[rIdx];
         const label = getRoundLabel(rIdx, bracket.totalRounds, bracket.groupSize);
         const matchesHtml = roundMatches.map((m, mIdx) => {
           const hasWinner = m.winnerIndex !== null;
@@ -1516,7 +1663,7 @@
         }).join("");
 
         colsHtml += `<div class="round-col" data-round-col="${rIdx}"><div class="round-label">${label}</div><div class="round-matches">${matchesHtml}</div></div>`;
-      });
+      }
 
       colsHtml += `
         <div class="champion-col">
@@ -1537,7 +1684,7 @@
         </div>`;
     }
 
-    /* ================= SVG 연결선 + 자동 한 화면 맞춤 ================= */
+    /* ================= SVG 연결선 + 자동/수동 스케일링 ================= */
     function makeRoundedElbow(p1, p2, midOffset = 0) {
       const midX = (p1.x + p2.x) / 2 + midOffset;
       const dy = p2.y - p1.y;
@@ -1556,7 +1703,6 @@
       const bracket = getActiveBrackets()[game];
       if (!scrollEl || !fitBox || !canvas || !svg || !bracket) return;
 
-      // 1) 원본 1:1 크기 복원 후 정확한 좌표로 SVG 커넥터 생성
       canvas.style.transform = "none";
       fitBox.style.width = "";
       fitBox.style.height = "";
@@ -1575,6 +1721,7 @@
       const champion = getChampion(bracket);
       const champId = champion ? champion.id : null;
       const g = bracket.groupSize;
+      const sr = Math.min(startRound[game], Math.max(0, bracket.totalRounds - 1));
       const paths = [];
 
       const relPoint = (el, side) => {
@@ -1582,7 +1729,7 @@
         return { x: (side === "right" ? r.right : r.left) - cRect.left, y: r.top + r.height / 2 - cRect.top };
       };
 
-      for (let r = 0; r < bracket.rounds.length - 1; r++) {
+      for (let r = sr; r < bracket.rounds.length - 1; r++) {
         bracket.rounds[r].forEach((match, m) => {
           const cardEl = canvas.querySelector(`.match-card[data-round="${r}"][data-match="${m}"]`);
           const nextM = Math.floor(m / g), nextSlot = m % g;
@@ -1621,20 +1768,82 @@
       paths.sort((a, b) => a.p - b.p);
       svg.innerHTML = paths.map((x) => x.html).join("");
 
-      // 2) 현재 패널 가용 영역에 100% 들어오도록 비율 자동 스케일링
-      const availW = Math.max(120, scrollEl.clientWidth - 20);
-      const availH = Math.max(120, scrollEl.clientHeight - 20);
-      const scale = Math.max(0.32, Math.min(1, availW / natW, availH / natH));
+      // 한 화면 맞춤 배율 계산 (공간이 넓을 때는 최대 2.2배까지 실제 확대!)
+      const availW = Math.max(120, scrollEl.clientWidth - 36);
+      const availH = Math.max(120, scrollEl.clientHeight - 74);
+      const fitScale = Math.max(0.32, Math.min(2.2, availW / natW, availH / natH));
 
-      fitBox.style.width = `${Math.ceil(natW * scale)}px`;
-      fitBox.style.height = `${Math.ceil(natH * scale)}px`;
+      let scale = fitScale;
+      if (zoomState[game].mode === "manual") {
+        scale = zoomState[game].scale;
+      } else {
+        zoomState[game].scale = fitScale;
+      }
+
+      const scaledW = Math.floor(natW * scale);
+      const scaledH = Math.floor(natH * scale);
+      fitBox.style.width = `${scaledW}px`;
+      fitBox.style.height = `${scaledH}px`;
       canvas.style.transform = `scale(${scale})`;
+
+      const overflows = scaledW > scrollEl.clientWidth - 30 || scaledH > scrollEl.clientHeight - 66;
+      scrollEl.classList.toggle("can-pan", overflows);
+    }
+
+    /* ================= 드래그 이동(Pan) & Ctrl+휠 전용 확대 ================= */
+    function initCanvasInteractions(game) {
+      const el = document.getElementById(`scroll-${game}`);
+      let down = false, startX = 0, startY = 0, sl = 0, st = 0;
+
+      el.addEventListener("mousedown", (e) => {
+        if (e.button !== 0 || e.target.closest("button")) return;
+        if (!el.classList.contains("can-pan")) return;
+        down = true;
+        panDragged = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        sl = el.scrollLeft;
+        st = el.scrollTop;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!down) return;
+        const dx = e.clientX - startX, dy = e.clientY - startY;
+        if (!panDragged && Math.hypot(dx, dy) > 5) {
+          panDragged = true;
+          el.classList.add("panning");
+        }
+        if (panDragged) {
+          el.scrollLeft = sl - dx;
+          el.scrollTop = st - dy;
+        }
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (!down) return;
+        down = false;
+        el.classList.remove("panning");
+        if (panDragged) setTimeout(() => { panDragged = false; }, 30);
+      });
+
+      // 대진표 위에서 Ctrl + 휠 조작 시 메뉴는 그대로 두고 대진표만 확대/축소
+      el.addEventListener("wheel", (e) => {
+        if (!e.ctrlKey || !getActiveBrackets()[game]) return;
+        e.preventDefault();
+        changeZoom(game, e.deltaY < 0 ? 0.15 : -0.15);
+      }, { passive: false });
     }
 
     /* ================= 컨트롤 & 모달 이벤트 ================= */
-    function selectClass(cls) { state.currentClass = cls; clearEditState(); saveState(); renderAll(); }
-    function setMode(mode) { state.mode = mode; clearEditState(); saveState(); renderAll(); }
-    function setView(view) { state.view = view; saveState(); renderAll(); }
+    function selectClass(cls) { state.currentClass = cls; clearEditState(); resetViewHelpers(); saveState(); renderAll(); }
+    function setMode(mode) { state.mode = mode; clearEditState(); resetViewHelpers(); saveState(); renderAll(); }
+    function setView(view) {
+      state.view = view;
+      zoomState.gemblo = { mode: "fit", scale: 1 };
+      zoomState.othello = { mode: "fit", scale: 1 };
+      saveState();
+      renderAll();
+    }
     function setGembloGroupMode(mode) { state.gembloGroupMode = mode === "auto" ? "auto" : Number(mode); saveState(); renderAll(); }
     function toggleSound() { state.soundOn = !state.soundOn; saveState(); renderModeAndSubBar(); }
 
@@ -1703,6 +1912,7 @@
       cData.simultaneous.assignment = { ...tempAssignment };
       cData.simultaneous.brackets = { gemblo: null, othello: null };
       clearEditState();
+      resetViewHelpers();
       saveState();
       closeModal("modal-assign");
       renderAll();
@@ -1754,6 +1964,7 @@
       cData.simultaneous.brackets = { gemblo: null, othello: null };
       cData.single.brackets = { gemblo: null, othello: null };
       clearEditState();
+      resetViewHelpers();
       saveState(); renderRosterTable(); renderAll();
     }
 
@@ -1805,30 +2016,31 @@
     const openModal = (id) => document.getElementById(id).classList.add("open");
     const closeModal = (id) => document.getElementById(id).classList.remove("open");
 
-    // 창 크기 및 패널 크기 변동 감지 시 즉시 한 화면 자동 맞춤
-    window.addEventListener("resize", () => {
-      resizeConfetti();
+    function refreshLayouts() {
       fitAndDrawBracket("gemblo");
       fitAndDrawBracket("othello");
+      renderBracketDock("gemblo");
+      renderBracketDock("othello");
+    }
+
+    window.addEventListener("resize", () => {
+      resizeConfetti();
+      refreshLayouts();
     });
 
     if (window.ResizeObserver) {
-      const ro = new ResizeObserver(() => {
-        fitAndDrawBracket("gemblo");
-        fitAndDrawBracket("othello");
-      });
+      const ro = new ResizeObserver(refreshLayouts);
       ro.observe(document.getElementById("scroll-gemblo"));
       ro.observe(document.getElementById("scroll-othello"));
     }
 
     if (document.fonts && document.fonts.ready) {
-      document.fonts.ready.then(() => {
-        fitAndDrawBracket("gemblo");
-        fitAndDrawBracket("othello");
-      });
+      document.fonts.ready.then(refreshLayouts);
     }
 
     mountStaticIcons();
+    initCanvasInteractions("gemblo");
+    initCanvasInteractions("othello");
     renderAll();
   </script>
 </body>
